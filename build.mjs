@@ -164,22 +164,33 @@ page('journal', 'Journal | buyō', 'Photos and films from inside buyō, straight
   hero('ink', H('Journal'), 'The room, the kitchen and the figures, as we post them.', img('squid', '', 'art sq')) + `<section class="insta"><div class="wrap">${posts(99)}<p class="after"><a class="btn rust" href="${ig}">Follow @${esc(site.instagram)}</a></p></div></section>`);
 
 /* ---------- reserve ---------- */
-const field = (id, l, inner, cls = '') => `<div class="f ${cls}"><label for="${id}">${l}</label>${inner}</div>`;
+// Opening hours per weekday in minutes, read from the lines in site.json, so the form only offers open times
+const week = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], open = {};
+for (const line of site.hours) {
+  const m = line.match(/^(\w+)(?: to (\w+))?, (\d+)(?::(\d+))? (AM|PM) to (\d+)(?::(\d+))? (AM|PM)$/);
+  const mins = (h, min, half) => (h % 12 + (half === 'PM' ? 12 : 0)) * 60 + +(min || 0);
+  const a = m ? week.indexOf(m[1]) : -1, z = m ? week.indexOf(m[2] || m[1]) : -1;
+  if (a < 0 || z < 0) throw new Error(`Write hours like "Sunday to Wednesday, 12 PM to 12 AM", not "${line}"`);
+  const from = mins(m[3], m[4], m[5]), until = mins(m[6], m[7], m[8]);
+  for (let d = a; ; d = (d + 1) % 7) { open[d] = [from, until <= from ? until + 1440 : until]; if (d === z) break; }
+}
 page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway, New Cairo.', '#34482f',
-  hero('green', H('Reserve a table'), 'Tell us when you are coming, then send your request to us on WhatsApp.') + `
-<section class="book"><div class="wrap"><form id="book" novalidate data-ig="${esc(site.instagram)}" data-wa="${wa}" data-mail="${esc(site.email)}">
-${field('r-name', 'Name', '<input id="r-name" name="name" autocomplete="name" required>')}
-${field('r-phone', 'Phone', '<input id="r-phone" name="phone" type="tel" autocomplete="tel" required>')}
-${field('r-date', 'Date', '<input id="r-date" name="date" type="date" required>')}
-${field('r-time', 'Time', '<input id="r-time" name="time" type="time" step="900" required>')}
-<fieldset class="f wide"><legend>Guests</legend><div class="pick">${[1, 2, 3, 4, 5, 6, 7, 8, '9+'].map(n => `<label><input type="radio" name="guests" value="${n}"${n === 2 ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
-<fieldset class="f wide"><legend>Where would you like to sit?</legend><div class="pick">${['No preference', 'Inside', 'Outside'].map((n, i) => `<label><input type="radio" name="seat" value="${n}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
-${field('r-note', 'Allergies, celebrations, anything else', '<textarea id="r-note" name="note" rows="3"></textarea>', 'wide')}
-<p class="err" role="alert"></p></form>
-<aside class="slip"><h2 class="display">Your request</h2><pre id="msg"></pre><div class="slip-act"></div>${site.phone ? `<p class="small call">In a hurry? Call <a href="${tel}">${esc(site.phone)}</a>.</p>` : ''}<p class="small" id="slip-note" role="status">WhatsApp opens with your request written. Press send, and your table is confirmed once we reply.</p></aside></div></section>`);
+  hero('green short', H('Reserve a table'), 'Pick a day and a time, then send it to us on WhatsApp.') + `
+<section class="book"><div class="wrap"><form id="book" novalidate data-ig="${esc(site.instagram)}" data-wa="${wa}" data-hours="${esc(JSON.stringify(open))}">
+<noscript><p>Please call us on <a href="${tel}">${esc(site.phone)}</a> to reserve.</p></noscript>
+<div class="step" role="group" aria-labelledby="l-guests"><h2 id="l-guests">Guests</h2><div class="count"><button type="button" data-by="-1" aria-label="One guest fewer">−</button><output id="guests" aria-live="polite">2</output><button type="button" data-by="1" aria-label="One guest more">+</button></div></div>
+<fieldset class="step" id="s-day"><legend>Day</legend><div class="days"></div><label class="later"><span>Later date</span><input type="date" name="later" aria-label="Choose a later date"></label></fieldset>
+<fieldset class="step" id="s-time"><legend>Time</legend><div class="times"><p>Choose a day to see its times.</p></div></fieldset>
+<div class="step" id="s-name"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" enterkeyhint="done" placeholder="Who is the table for?"></div>
+<details class="step"><summary>Seating, allergies or a celebration</summary>
+<fieldset><legend class="sr">Where would you like to sit?</legend><div class="pick">${['No preference', 'Inside', 'Outside'].map((n, i) => `<label><input type="radio" name="seat" value="${n}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
+<label class="sr" for="r-note">Anything we should know</label><textarea id="r-note" name="note" rows="3" placeholder="Allergies, a birthday, a high chair"></textarea></details>
+<p class="alt">Rather not use WhatsApp? <button type="button" id="by-ig">Send it on Instagram</button> or call <a href="${tel}">${esc(site.phone)}</a>.</p>
+<p class="alt" id="ig-note" role="status"></p><pre id="msg" hidden></pre></form>
+<aside class="slip" aria-label="Your table"><div class="sum"><p class="s-guests"></p><p class="s-day"></p><p class="s-time"></p></div><a class="btn rust" id="send" href="https://wa.me/${wa}" target="_blank" rel="noopener"></a><p class="small" id="sent" role="status">Your table is confirmed once we reply.</p></aside></div></section>`);
 
 /* ---------- visit ---------- */
-const faq = [['Do the menu prices include service and tax?', 'Yes. Every price already includes the 12% service charge and 14% VAT.'], ['I have an allergy. What should I do?', 'Tell our servers before you order, and add it to your reservation request so the kitchen knows early.'], ['What can vegetarians eat?', 'The edamame, crispy corn, truffle mushroom gyoza, mushroom claypot, truffle udon and veggie roll list no meat or fish. Please check sauces and broths with your server before ordering.'], ['We are a big group. Can you seat us?', 'Choose 9+ on the reservation form, write how many you are, and we will reply with what we can do.']];
+const faq = [['Do the menu prices include service and tax?', 'Yes. Every price already includes the 12% service charge and 14% VAT.'], ['I have an allergy. What should I do?', 'Tell our servers before you order, and add it to your reservation request so the kitchen knows early.'], ['What can vegetarians eat?', 'The edamame, crispy corn, truffle mushroom gyoza, mushroom claypot, truffle udon and veggie roll list no meat or fish. Please check sauces and broths with your server before ordering.'], ['We are a big group. Can you seat us?', 'Set the number of guests on the reservation form, and we will reply with what we can do.']];
 page('visit', 'Visit | buyō', 'Find buyō at 5A by the Waterway, New Cairo. Directions, contact and answers before you come.', '#ab3b24',
   hero('rust', H('Find us at 5A'), `${esc(site.address)}, ${esc(site.city)}`, `<div class="art stack figs">${[1, 2, 3].map(n => img('figure' + n, '', 'white')).join('')}</div>`) + `
 <section class="where"><iframe title="Map showing ${esc(site.address)}" data-src="https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&amp;output=embed" loading="lazy"></iframe>

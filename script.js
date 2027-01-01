@@ -111,47 +111,115 @@ if ($('.tools')) {
   $$('.sec').forEach(s => spy.observe(s));
 }
 
-/* Reserve: writes a message the guest sends themselves */
+/* Reserve: the guest taps a day and time, then sends us the request from their own WhatsApp */
 if ($('#book')) {
-  const form = $('#book'), msg = $('#msg'), err = $('.err'), act = $('.slip-act'), note = $('#slip-note');
-  const now = new Date(), two = n => String(n).padStart(2, '0');
-  form.date.min = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const day = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-  const compose = () => {
-    const v = k => form.elements[k].value.trim();
-    return [
-      'Hello buyō, I would like to reserve a table.', '',
-      `Name: ${v('name') || '…'}`, `Phone: ${v('phone') || '…'}`,
-      `Date: ${v('date') ? day(v('date')) : '…'}`, `Time: ${v('time') || '…'}`, `Guests: ${v('guests')}`,
-      v('seat') !== 'No preference' && `Seating: ${v('seat')}`,
-      v('note') && `Note: ${v('note')}`,
-    ].filter(x => x || x === '').join('\n');
+  const form = $('#book'), send = $('#send'), sent = $('#sent'), later = form.later, times = $('.times'), igNote = $('#ig-note'), msg = $('#msg');
+  const { wa, ig } = form.dataset, hours = JSON.parse(form.dataset.hours), promise = sent.textContent;
+  const two = n => String(n).padStart(2, '0');
+  // Dates are kept as YYYY-MM-DD and "today" is the date in Cairo, wherever the guest is
+  const cairo = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  const today = `${cairo.year}-${cairo.month}-${cairo.day}`, minute = cairo.hour * 60 + +cairo.minute;
+  const date = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const plus = n => { const d = date(today); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+  const say = (v, o) => date(v).toLocaleDateString('en-GB', o);
+  const clock = t => `${Math.floor(t / 60) % 12 || 12}:${two(t % 60)} ${t % 1440 < 720 ? 'AM' : 'PM'}`;
+  // Every half hour from opening to an hour before closing, and never past midnight
+  const slots = v => {
+    const h = hours[date(v).getDay()], out = [];
+    if (h) for (let t = h[0]; t <= Math.min(h[1] - 60, 1410); t += 30) if (v !== today || t >= minute + 30) out.push(t);
+    return out;
   };
-  const draw = () => { msg.textContent = compose(); };
-  const valid = () => {
-    const bad = ['name', 'phone', 'date', 'time'].filter(k => {
-      const el = form.elements[k], no = !el.value.trim() || !el.validity.valid;
-      el.setAttribute('aria-invalid', no); return no;
-    });
-    err.textContent = !bad.length ? '' : form.date.value && form.date.validity.rangeUnderflow ? 'That date has passed. Choose today or later.' : `Please fill in your ${bad.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
-    if (bad.length) form.elements[bad[0]].focus();
-    return !bad.length;
+  const pick = { guests: 2, day: '', time: null };
+  const radio = (name, value, ...kids) => {
+    const l = make('label'), i = make('input'), s = make('span');
+    i.type = 'radio'; i.name = name; i.value = value; s.append(...kids); l.append(i, s); return l;
   };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(compose()); return true; }
-    catch { getSelection().selectAllChildren(msg); return false; }
+
+  for (let n = 0; n < 14; n++) {
+    const v = plus(n);
+    if (!slots(v).length) continue;
+    const card = radio('day', v, make('small', n ? say(v, { weekday: 'short' }) : 'Today'), make('b', say(v, { day: 'numeric' })), make('small', say(v, { month: 'short' })));
+    card.firstChild.setAttribute('aria-label', say(v, { weekday: 'long', day: 'numeric', month: 'long' }));
+    $('.days').append(card);
+  }
+  later.min = plus(14);
+
+  const showTimes = () => {
+    const all = slots(pick.day);
+    if (!all.includes(pick.time)) pick.time = null;
+    times.replaceChildren();
+    for (const [title, list] of [['Afternoon', all.filter(t => t < 1020)], ['Evening', all.filter(t => t >= 1020)]]) {
+      if (!list.length) continue;
+      const grid = make('div', null, 'grid');
+      list.forEach(t => { const r = radio('time', t, clock(t)); r.firstChild.checked = t === pick.time; grid.append(r); });
+      times.append(make('p', title), grid);
+    }
+    if (!all.length) times.append(make('p', 'We are closed that day. Please choose another.'));
   };
-  const button = (t, cls, fn) => { const b = make('button', t, 'btn ' + cls); b.type = 'button'; b.addEventListener('click', () => { if (valid()) fn(); }); act.append(b); };
-  const { ig, wa, mail } = form.dataset;
-  if (wa) button('Send on WhatsApp', 'rust', () => open(`https://wa.me/${wa}?text=${encodeURIComponent(compose())}`, '_blank', 'noopener'));
-  if (mail) button('Send by email', wa ? 'ink' : 'rust', () => { location.href = `mailto:${mail}?subject=${encodeURIComponent('Table request')}&body=${encodeURIComponent(compose())}`; });
-  button('Copy and open Instagram', wa || mail ? 'ink' : 'rust', async () => {
-    const ok = await copy();
-    note.textContent = ok ? 'Copied. Paste it into the Instagram chat and press send. Your table is confirmed once we reply.' : 'Your browser blocked copying. The message is selected: copy it, then open ';
-    if (!ok) { const a = make('a', 'our Instagram chat'); a.href = `https://ig.me/m/${ig}`; a.target = '_blank'; a.rel = 'noopener'; note.append(a, ' and paste it.'); }
-    if (ok) open(`https://ig.me/m/${ig}`, '_blank', 'noopener');
+  const compose = () => [
+    'Hello buyō, I would like to reserve a table.', '',
+    `Name: ${form.name.value.trim()}`, `Date: ${say(pick.day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
+    `Time: ${clock(pick.time)}`, `Guests: ${pick.guests}`,
+    form.seat.value !== 'No preference' && `Seating: ${form.seat.value}`,
+    form.note.value.trim() && `Note: ${form.note.value.trim()}`,
+  ].filter((x, i) => x || i === 1).join('\n');
+  // The first thing still missing: what the button says, and where it takes you
+  const missing = () => !pick.day ? ['Choose a day', '#s-day'] : pick.time === null ? ['Choose a time', '#s-time'] : !form.name.value.trim() ? ['Add your name', '#s-name'] : null;
+  const draw = () => {
+    const gap = missing();
+    $('#guests').textContent = pick.guests;
+    $('[data-by="-1"]').disabled = pick.guests === 1; $('[data-by="1"]').disabled = pick.guests === 30;
+    $('.s-guests').textContent = pick.guests === 1 ? '1 guest' : `${pick.guests} guests`;
+    $('.s-day').textContent = pick.day ? say(pick.day, { weekday: 'short', day: 'numeric', month: 'long' }) : '';
+    $('.s-time').textContent = pick.time === null ? '' : clock(pick.time);
+    send.textContent = gap ? gap[0] : 'Send on WhatsApp';
+    send.classList.toggle('todo', !!gap);
+    send.href = gap ? gap[1] : `https://wa.me/${wa}?text=${encodeURIComponent(compose())}`;
+    gap ? send.removeAttribute('target') : send.target = '_blank';
+    sent.textContent = promise; igNote.textContent = ''; msg.hidden = true;
+  };
+  const guide = () => {
+    const gap = missing();
+    if (!gap) return false;
+    const step = $(gap[1]);
+    step.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    (step.querySelector('input:checked') || step.querySelector('input'))?.focus({ preventScroll: true });
+    step.classList.remove('nudge'); void step.offsetWidth; step.classList.add('nudge');
+    return true;
+  };
+
+  send.addEventListener('click', e => {
+    if (guide()) return e.preventDefault();
+    sent.textContent = 'Now press send in WhatsApp. Your table is confirmed once we reply.';
   });
-  form.addEventListener('submit', e => e.preventDefault());
-  form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); err.textContent = ''; draw(); });
+  $('#by-ig').addEventListener('click', async () => {
+    if (guide()) return;
+    const url = `https://ig.me/m/${ig}`, text = compose();
+    try {
+      await navigator.clipboard.writeText(text);
+      igNote.textContent = 'Copied. Paste it into our Instagram chat and press send.';
+      open(url, '_blank', 'noopener');
+    } catch {
+      msg.textContent = text; msg.hidden = false; getSelection().selectAllChildren(msg);
+      const a = make('a', 'our Instagram chat'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      igNote.replaceChildren('Copy the message below, then paste it into ', a, '.');
+    }
+  });
+  $$('[data-by]').forEach(b => b.addEventListener('click', () => { pick.guests = Math.min(30, Math.max(1, pick.guests + +b.dataset.by)); draw(); }));
+  later.addEventListener('click', () => { try { later.showPicker(); } catch { /* the browser opens it itself */ } });
+  form.addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); });
+  form.addEventListener('input', e => {
+    const { name, value } = e.target;
+    if (name === 'day' || name === 'later') {
+      if (name === 'later') $$('[name=day]').forEach(r => { r.checked = false; }); else later.value = '';
+      pick.day = name === 'later' && value < today ? '' : value;
+      $('.later').classList.toggle('on', !!later.value);
+      $('.later span').textContent = later.value && pick.day ? say(pick.day, { weekday: 'short', day: 'numeric', month: 'long' }) : 'Later date';
+      pick.day ? showTimes() : times.replaceChildren(make('p', 'Choose a day to see its times.'));
+      if (!pick.day) pick.time = null;
+    }
+    if (name === 'time') pick.time = +value;
+    draw();
+  });
   draw();
 }
