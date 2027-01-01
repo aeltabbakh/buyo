@@ -57,7 +57,11 @@ const figure = (n, fill, cls = '') => { const svg = read(`assets/figure${n}.svg`
 // Social pages: a figure hops from one tile to the next
 const socials = [['Instagram', `https://www.instagram.com/${site.instagram}/`, '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4"/>'],
   ['TikTok', `https://www.tiktok.com/@${site.tiktok}`, '<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>']];
-const follow = `<div class="follow"><div class="hopper" aria-hidden="true"><div>${figure(1, 'currentColor')}</div></div>${socials.map(([n, h, d]) => `<a class="soc" href="${esc(h)}" target="_blank" rel="noopener" aria-label="buyō on ${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg></a>`).join('')}</div>`;
+const reach = [wa && ['Message buyō on WhatsApp', waLink, '<path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" d="M2.6 21.4l1.4-5A9.3 9.3 0 1 1 7.700 20z"/><path transform="translate(6.300 6.100) scale(.48)" d="M6.620 10.790c1.440 2.830 3.760 5.140 6.590 6.590l2.200-2.200c.27-.27.67-.36 1.020-.24 1.120.37 2.330.57 3.570.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.390 0-17-7.610-17-17 0-.55.45-1 1-1h3.500c.55 0 1 .45 1 1 0 1.250.2 2.450.57 3.570.11.35.03.74-.25 1.020l-2.200 2.200z"/>'],
+  site.phone && ['Call buyō', tel, '<path d="M6.620 10.790c1.440 2.830 3.760 5.140 6.590 6.590l2.200-2.200c.27-.27.67-.36 1.020-.24 1.120.37 2.330.57 3.570.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.390 0-17-7.610-17-17 0-.55.45-1 1-1h3.500c.55 0 1 .45 1 1 0 1.250.2 2.450.57 3.570.11.35.03.74-.25 1.020l-2.200 2.200z"/>']].filter(Boolean);
+const tiles = (list, hopper = '') => `<div class="follow">${hopper}${list.map(([n, h, d]) => `<a class="soc" href="${esc(h)}"${h.startsWith('tel:') ? '' : ' target="_blank" rel="noopener"'} aria-label="${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg></a>`).join('')}</div>`;
+const pages = socials.map(([n, ...rest]) => [`buyō on ${n}`, ...rest]);
+const follow = tiles(pages, `<div class="hopper" aria-hidden="true"><div>${figure(1, 'currentColor')}</div></div>`), menuIcons = tiles([...pages, ...reach]);
 
 // The logo's letters, cut apart for the noren curtain
 const [b, u, y, o, bar] = [...read('assets/logo.svg').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
@@ -111,7 +115,7 @@ ${veil}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="index.html" aria-label="buyō, home">${img('logo', '', 'white')}</a>${file === 'index' ? img('logo', '', 'white flyer') : ''}
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span>Menu and pages</span></button>
-<nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}.html"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn" href="reserve.html"${file === 'reserve' ? ' aria-current="page"' : ''}>Reserve</a>${follow}</nav></header>
+<nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}.html"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn" href="reserve.html"${file === 'reserve' ? ' aria-current="page"' : ''}>Reserve</a>${menuIcons}</nav></header>
 <main id="main">
 ${body}
 </main>
