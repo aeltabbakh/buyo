@@ -145,7 +145,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
 /* Save work: moving artwork rests while off screen, and Instagram posts load only when close */
 {
   const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '80px' });
-  $$('.home, main .dancer, .track, .noren, .scene, .poster, .parade, .follow').forEach(el => rest.observe(el));
+  $$('.home, main .dancer, .track, .noren, .poster, .parade, .follow').forEach(el => rest.observe(el));
   const near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);

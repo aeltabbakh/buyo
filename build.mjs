@@ -137,21 +137,6 @@ const H = t => `<span class="display xl">${t}</span>`;
 // The two seating scenes. Anything that moves is its own element, so phones only slide it and never redraw it.
 const pot = (x, y, fill, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${fill}"><ellipse cx="0" cy="-20" rx="29" ry="20"/><path d="M-26 -26q-18 -4 -22 -18l7 -3q6 12 20 10z"/><path d="M25 -32q22 2 16 17q-4 10 -18 9" fill="none" stroke="${fill}" stroke-width="5"/><rect x="-13" y="-44" width="26" height="6" rx="3"/><circle cy="-48" r="5"/></g>`;
 const plate = (x, y, r, a, c) => `<circle cx="${x}" cy="${y - r}" r="${r}" fill="${a}"/><circle cx="${x}" cy="${y - r}" r="${r * .62}" fill="none" stroke="${c}" stroke-width="3"/>`;
-const cups = (x, y, fill) => `<path fill="${fill}" d="M${x} ${y - 20}h28l-4 20h-20zM${x + 3} ${y - 40}h22l-3 17h-16z"/>`;
-const lantern = '<svg viewBox="0 0 90 300"><path d="M45 0V178" stroke="#231f20" stroke-width="3"/><rect x="29" y="174" width="32" height="9" rx="3" fill="#231f20"/><ellipse cx="45" cy="224" rx="42" ry="43" fill="#e4703a"/><path d="M12 199q33 -12 66 0M4 224h82M12 249q33 12 66 0" fill="none" stroke="#ab3b24" stroke-width="3"/><rect x="29" y="265" width="32" height="9" rx="3" fill="#231f20"/><path d="M45 274v22" stroke="#231f20" stroke-width="4"/></svg>';
-const indoor = `<svg class="set" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice"><path fill="#231f20" d="M318 0h282v372H318z"/>
-<path fill="#7d2b1b" d="M332 0h118v92H332zM462 0h138v92H462zM332 106h176v100H332zM520 106h80v100h-80zM332 220h96v138h-96zM440 220h160v138H440z"/>
-${plate(392, 92, 32, '#e4703a', '#ab3b24')}${pot(532, 92, '#ecf1ed')}${pot(386, 206, '#e4703a', 1.25)}${cups(450, 206, '#ecf1ed')}${plate(562, 206, 31, '#ecf1ed', '#ab3b24')}${cups(366, 358, '#e4703a')}${plate(490, 358, 40, '#e4703a', '#231f20')}${pot(560, 358, '#ecf1ed', .9)}
-<path fill="#231f20" d="M0 392h600v48H0z"/></svg>
-<div class="lamp l1">${lantern}</div><div class="lamp l2">${lantern}</div>${img('figure1', '', 'guest')}${img('soy', '', 'bowl')}`;
-const bulbs = [[40, 62], [116, 88], [196, 101], [280, 102], [362, 90], [440, 66], [508, 34]];
-const leaf = (x, y, a, l, c) => `<path transform="translate(${x} ${y}) rotate(${a})" fill="${c}" d="M0 0Q${l * .22} ${-l * .5} 0 ${-l}Q${-l * .22} ${-l * .5} 0 0z"/>`;
-const ripple = `<svg viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 14${'q25 -14 50 0t50 0'.repeat(12)}V70H0z"/></svg>`;
-const outdoor = `<svg class="set" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice"><circle cx="452" cy="178" r="74" fill="#ecf1ed"/>
-<path d="M-10 38Q240 168 560 0" fill="none" stroke="#231f20" stroke-width="3"/>${bulbs.map(([x, y], i) => `<path d="M${x} ${y}v10" stroke="#231f20" stroke-width="4"/><circle cx="${x}" cy="${y + 18}" r="10" fill="${i % 2 ? '#ecf1ed' : '#e4703a'}"/>`).join('')}
-${[[-62, 120, '#2f6b3b'], [-34, 176, '#3d7c47'], [-8, 200, '#2f6b3b'], [20, 180, '#3d7c47'], [48, 130, '#2f6b3b']].map(([a, l, c]) => leaf(560, 372, a, l, c)).join('')}${[[-40, 120, '#3d7c47'], [-10, 150, '#2f6b3b'], [22, 124, '#3d7c47']].map(([a, l, c]) => leaf(34, 372, a, l, c)).join('')}
-<path fill="#231f20" d="M140 318h250v14H140zM176 332h12v60h-12zM342 332h12v60h-12z"/></svg>
-${img('figure3', '', 'white guest')}${img('edamame', '', 'bowl')}<div class="water w1">${ripple}</div><div class="water w2">${ripple}</div>`;
 
 page('index', 'buyō | Asian dining at 5A by the Waterway', 'buyō is an Asian dining experience at 5A by the Waterway, New Cairo: ramen and udon, robata skewers, claypots and a full raw bar.', `<div class="hero home">
 ${img('face', '', 'face')}
@@ -168,11 +153,8 @@ ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tu
 <a class="robata" href="menu.html#from-the-robata">${img('skewers')}<div class="words"><h2 class="display">Robata</h2><p>Beef, chicken and seafood satay.</p></div></a>
 </div>
 
-<section class="seats"><div class="wrap"><div class="split"><h2 class="display">Indoor or outdoor</h2><a class="btn ink" href="journal.html">See photos</a></div>
-<div class="pair">
-<article class="in"><div class="scene" aria-hidden="true">${indoor}</div><div class="words"><div><h3 class="display">Indoor</h3><p>Clay walls, dark timber and lanterns turned low.</p></div><a class="btn" href="reserve.html#indoor">Reserve indoors</a></div></article>
-<article class="out"><div class="scene" aria-hidden="true">${outdoor}</div><div class="words"><div><h3 class="display">Outdoor</h3><p>Tables on the terrace, open to the evening air.</p></div><a class="btn" href="reserve.html#outdoor">Reserve outdoors</a></div></article>
-</div></div></section>
+<section class="photos"><div class="wrap"><div class="split"><h2 class="display">A look inside</h2><a class="btn ink" href="journal.html">See more photos</a></div>
+<div class="shots">${[['grill', 1005, 'Skewers with a wedge of lemon smoking on a small charcoal grill'], ['booth', 575, 'A long table set for dinner in front of a green banquette'], ['painting', 941, 'A painting of waves and a hand with chopsticks, lit by two curved lamps'], ['table', 1012, 'A round table set with plates and chopsticks'], ['statues', 636, 'Two glazed statues on a tiled ledge'], ['carved', 636, 'Lettering carved into a clay red wall']].map(([n, h, alt]) => `<figure class="${n}"><img src="assets/photos/${n}.jpg" width="1080" height="${h}" alt="${alt}" loading="lazy" decoding="async"></figure>`).join('')}</div></div></section>
 
 <section class="belt"><div class="wrap belt-top"><h2>${img('rawbar', 'Raw bar', 'white')}</h2><div><p>Twelve rolls, then sashimi, nigiri, temaki and The Grab.</p><a class="btn" href="menu.html#raw-bar">See the raw bar</a></div></div>
 <div class="track" aria-hidden="true"><div>${Array(4).fill([1, 2, 3, 4].map(n => `<span>${img('roll' + n)}</span>`).join('')).join('')}</div></div></section>
