@@ -70,11 +70,14 @@ const pose = [1, 2, 3].map(n => {
 const loader = `<div class="loader" role="status" aria-label="Loading buyō"><i></i><i></i><i></i><i></i>
 <div class="stage" aria-hidden="true">${letters.map((l, i) => `<div class="bowl b${i}" style="--x:${(l[1] - 22).toFixed(1)};--w:${l[2]}">${glyph(l)}<div class="cup">${glyph(l)}</div></div>`).join('')}
 <div class="hop-x"><div class="hop-y"><div class="spin">${pose}</div></div></div></div></div>`;
+// Between pages four panels in the next page's colour close over this one, and lift off the next
+const tones = { index: '#ab3b24', menu: '#e4703a', story: '#ab3b24', journal: '#231f20', reserve: '#34482f', visit: '#ab3b24', 404: '#ab3b24' };
+const veil = `<div class="veil" aria-hidden="true" data-tones="${esc(JSON.stringify(tones))}"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i>${pose.match(/<svg class="pose p2".*?<\/svg>/)[0].replace('class="pose p2"', 'class="flip"')}</div>`;
 // Changes whenever the styles or script do, so phones never mix old and new files
 const stamp = createHash('sha1').update(read('styles.css') + read('script.js')).digest('hex').slice(0, 8);
 
-const page = (file, title, desc, theme, body, scripts = '') => writeFileSync(at(file + '.html'), `<!DOCTYPE html>
-<html lang="en">
+const page = (file, title, desc, body, scripts = '') => writeFileSync(at(file + '.html'), `<!DOCTYPE html>
+<html lang="en" style="--veil:${tones[file]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,19 +89,21 @@ const page = (file, title, desc, theme, body, scripts = '') => writeFileSync(at(
 <meta property="og:url" content="${site.url}${file === 'index' ? '' : file + '.html'}">
 <meta property="og:image" content="${site.url}assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${theme}">
+<meta name="theme-color" content="${tones[file]}">
 <link rel="icon" href="assets/figure2.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="styles.css?v=${stamp}">
-<script>/* Show the loading screen on arrival or reload, not when moving between pages */
+<script>/* Arriving or reloading shows the loading screen; moving between pages lifts the panels instead */
 (() => { const n = performance.getEntriesByType('navigation')[0], inside = document.referrer.startsWith(location.origin + '/');
-if (matchMedia('(prefers-reduced-motion:reduce)').matches || n?.type === 'back_forward' || (inside && n?.type !== 'reload')) return;
-const c = document.documentElement.classList; c.add('loading'); setTimeout(() => c.remove('loading', 'leaving'), 8000); })()</script>
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+const c = document.documentElement.classList, move = n?.type === 'back_forward' || (inside && n?.type !== 'reload');
+c.add(move ? 'arriving' : 'loading'); setTimeout(() => c.remove('loading', 'leaving', 'arriving', 'away'), move ? 4000 : 8000); })()</script>
 ${file === 'index' ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` : ''}</head>
 <body class="p-${file}">
 ${loader}
+${veil}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="index.html" aria-label="buyō, home">${img('logo', '', 'white')}</a>${file === 'index' ? img('logo', '', 'white flyer') : ''}
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span>Menu and pages</span></button>
@@ -120,7 +125,7 @@ const hero = (cls, title, text, extra = '') => `<div class="hero inner ${cls}">$
 const H = t => `<span class="display xl">${t}</span>`;
 
 /* ---------- home ---------- */
-page('index', 'buyō | Asian dining at 5A by the Waterway', 'buyō is an Asian dining experience at 5A by the Waterway, New Cairo: ramen and udon, robata skewers, claypots and a full raw bar.', '#ab3b24', `<div class="hero home">
+page('index', 'buyō | Asian dining at 5A by the Waterway', 'buyō is an Asian dining experience at 5A by the Waterway, New Cairo: ramen and udon, robata skewers, claypots and a full raw bar.', `<div class="hero home">
 ${img('face', '', 'face')}
 ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tumble around them', 'sushi')}
 <div class="copy"><h1>${img('logo', 'buyō', 'white')}</h1><p>An Asian dining experience with our own rhythm</p>
@@ -146,12 +151,12 @@ ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tu
 <section class="come">${noren}<div class="wrap"><h2 class="display xl">Come in</h2><p>${esc(site.address)}, ${esc(site.city)}</p><div class="row"><a class="btn rust" href="reserve.html">Reserve a table</a><a class="btn ink" href="visit.html">Plan your visit</a></div></div></section>`);
 
 /* ---------- menus ---------- */
-page('menu', 'Menu | buyō', 'The full buyō menu: small plates, robata skewers, ramen and udon, claypots, mains, rolls, sashimi, nigiri and desserts, with prices.', '#e4703a',
+page('menu', 'Menu | buyō', 'The full buyō menu: small plates, robata skewers, ramen and udon, claypots, mains, rolls, sashimi, nigiri and desserts, with prices.',
   hero('orange', img('menu', 'Menu'), 'Small plates, noodles from the wok, claypots, the raw bar and dessert.', img('wok', '', 'art')) + menuBody());
 
 /* ---------- story ---------- */
 const words = [['Robata', 'Japanese grilling over an open hearth, usually on skewers.', 'menu.html#from-the-robata'], ['Gyoza', 'Thin-skinned dumplings, folded and crimped along one edge.', 'menu.html#kickstarters'], ['Tataki', 'Seared hard on the outside, left rare inside, then sliced.', 'menu.html#raw-starters'], ['Ponzu', 'A sharp dressing of citrus and soy.', 'menu.html#raw-starters'], ['Goma', 'Sesame. With miso it dresses our Napa salad.', 'menu.html#umami'], ['Kosho', 'Short for yuzu kosho, a paste of citrus peel, chilli and salt.', 'menu.html#kickstarters'], ['Yakisoba', 'Noodles stir-fried in a savoury sauce.', 'menu.html#swirl'], ['Udon', 'Thick, soft wheat noodles with a good chew.', 'menu.html#swirl'], ['Soba', 'Thin noodles made with buckwheat.', 'menu.html#swirl'], ['Sando', 'The Japanese sandwich, on soft bread.', 'menu.html#hand-held-sandwiches'], ['Nigiri', 'A slice of fish over a small hand-pressed block of rice.', 'menu.html#nigiri-deluxe'], ['Temaki', 'A cone of nori rolled by hand, best eaten at once.', 'menu.html#temaki-handroll'], ['Hamachi', 'Yellowtail, a rich and buttery fish.', 'menu.html#sashimi'], ['Ebi', 'Shrimp.', 'menu.html#buyo-rolls']];
-page('story', 'Story | buyō', 'Why buyō is named after dance, who the figures are, and what the words on the menu mean.', '#ab3b24',
+page('story', 'Story | buyō', 'Why buyō is named after dance, who the figures are, and what the words on the menu mean.',
   hero('rust', H('A restaurant named after a dance'), 'Weight, balance, a held pose, a release. Dancers know it, and so do cooks.', dancer('white art')) + `
 <section class="cast"><div class="wrap"><h2 class="display">Meet the figures</h2><p class="lead">Three of them live on our menu. Each is caught halfway through a move.</p></div>
 <div class="trio">${[['rust', 1, 'The reach', 'One arm up, the rest of the body following.'], ['green', 2, 'The fall', 'Upside down and entirely calm about it.'], ['orange', 3, 'The landing', 'Low, wide and steady. Dinner is served.']].map(([c, n, t, d]) => `<div class="${c}">${img('figure' + n, '', 'white')}<h3 class="display">${t}</h3><p>${d}</p></div>`).join('')}</div></section>
@@ -160,7 +165,7 @@ page('story', 'Story | buyō', 'Why buyō is named after dance, who the figures 
 ${cta()}`);
 
 /* ---------- journal ---------- */
-page('journal', 'Journal | buyō', 'Photos and films from inside buyō, straight from our Instagram.', '#231f20',
+page('journal', 'Journal | buyō', 'Photos and films from inside buyō, straight from our Instagram.',
   hero('ink', H('Journal'), 'The room, the kitchen and the figures, as we post them.', img('squid', '', 'art sq')) + `<section class="insta"><div class="wrap">${posts(99)}<p class="after"><a class="btn rust" href="${ig}">Follow @${esc(site.instagram)}</a></p></div></section>`);
 
 /* ---------- reserve ---------- */
@@ -174,12 +179,12 @@ for (const line of site.hours) {
   const from = mins(m[3], m[4], m[5]), until = mins(m[6], m[7], m[8]);
   for (let d = a; ; d = (d + 1) % 7) { open[d] = [from, until <= from ? until + 1440 : until]; if (d === z) break; }
 }
-page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway, New Cairo.', '#34482f',
+page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway, New Cairo.',
   hero('green short', H('Reserve a table'), 'Pick a day and a time, then send it to us on WhatsApp.') + `
 <section class="book"><div class="wrap"><form id="book" novalidate data-ig="${esc(site.instagram)}" data-wa="${wa}" data-hours="${esc(JSON.stringify(open))}">
 <noscript><p>Please call us on <a href="${tel}">${esc(site.phone)}</a> to reserve.</p></noscript>
 <div class="step" role="group" aria-labelledby="l-guests"><h2 id="l-guests">Guests</h2><div class="count"><button type="button" data-by="-1" aria-label="One guest fewer">−</button><output id="guests" aria-live="polite">2</output><button type="button" data-by="1" aria-label="One guest more">+</button></div></div>
-<fieldset class="step" id="s-day"><legend>Day</legend><div class="days"></div><label class="later"><span>Later date</span><input type="date" name="later" aria-label="Choose a later date"></label></fieldset>
+<fieldset class="step" id="s-day"><legend>Day</legend><div class="days"></div><button class="later" type="button" aria-expanded="false" aria-controls="cal">Later date</button><div id="cal" hidden><div class="cal-top"><button type="button" data-turn="-1" aria-label="Previous month">‹</button><p aria-live="polite"></p><button type="button" data-turn="1" aria-label="Next month">›</button></div><div class="cal-days"></div></div></fieldset>
 <fieldset class="step" id="s-time"><legend>Time</legend><div class="times"><p>Choose a day to see its times.</p></div></fieldset>
 <div class="step" id="s-name"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" enterkeyhint="done" placeholder="Who is the table for?"></div>
 <details class="step"><summary>Seating, allergies or a celebration</summary>
@@ -191,13 +196,13 @@ page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway
 
 /* ---------- visit ---------- */
 const faq = [['Do the menu prices include service and tax?', 'Yes. Every price already includes the 12% service charge and 14% VAT.'], ['I have an allergy. What should I do?', 'Tell our servers before you order, and add it to your reservation request so the kitchen knows early.'], ['What can vegetarians eat?', 'The edamame, crispy corn, truffle mushroom gyoza, mushroom claypot, truffle udon and veggie roll list no meat or fish. Please check sauces and broths with your server before ordering.'], ['We are a big group. Can you seat us?', 'Set the number of guests on the reservation form, and we will reply with what we can do.']];
-page('visit', 'Visit | buyō', 'Find buyō at 5A by the Waterway, New Cairo. Directions, contact and answers before you come.', '#ab3b24',
+page('visit', 'Visit | buyō', 'Find buyō at 5A by the Waterway, New Cairo. Directions, contact and answers before you come.',
   hero('rust', H('Find us at 5A'), `${esc(site.address)}, ${esc(site.city)}`, `<div class="art stack figs">${[1, 2, 3].map(n => img('figure' + n, '', 'white')).join('')}</div>`) + `
 <section class="where"><iframe title="Map showing ${esc(site.address)}" data-src="https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&amp;output=embed" loading="lazy"></iframe>
 <div><h2 class="display">Getting here</h2><p>We are inside 5A by the Waterway in New Cairo. Look for the grey stone front and the buyō sign over the door.</p>${hours ? `<ul class="hrs">${hours}</ul>${site.phone ? `<p>Call <a href="${tel}">${esc(site.phone)}</a></p>` : ''}` : `<p><a href="${ig}">Message us on Instagram</a> for opening hours.</p>`}<div class="row"><a class="btn" href="${esc(maps)}">Get directions</a><a class="btn line" href="reserve.html">Reserve a table</a>${wa ? `<a class="btn line" href="${waLink}">WhatsApp</a>` : ''}</div></div></section>
 <section class="faq"><div class="wrap"><h2 class="display">Before you come</h2><div>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>`);
 
-page('404', 'Page not found | buyō', 'This page does not exist.', '#ab3b24', hero('rust', H('This page danced off'), 'It is not here any more. The menu still is. <br><br><a class="btn" href="menu.html">See the menu</a>', dancer('white art')));
+page('404', 'Page not found | buyō', 'This page does not exist.', hero('rust', H('This page danced off'), 'It is not here any more. The menu still is. <br><br><a class="btn" href="menu.html">See the menu</a>', dancer('white art')));
 
 function cta() { return `<section class="cta">${img('face', '', 'face white')}<div class="wrap"><h2 class="display xl">Save a seat</h2><div class="row"><a class="btn" href="reserve.html">Reserve a table</a><a class="btn line" href="menu.html">See the menu</a></div></div></section>`; }
 console.log(`Built 7 pages, ${sections.reduce((n, s) => n + s.items.length, 0)} dishes`);

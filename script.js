@@ -20,6 +20,93 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
   }
 }
 
+/* Between pages: panels close over this page, the next one opens from under the same colour.
+   Only solid shapes move, so it stays smooth on phones. */
+{
+  const root = document.documentElement, veil = $('.veil'), panels = $$('.veil i'), theme = $('meta[name=theme-color]');
+  const tones = JSON.parse(veil.dataset.tones), own = theme.content, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const frame = () => new Promise(r => requestAnimationFrame(r)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const path = u => u.pathname.replace(/index\.html$/, '');
+  let stuck;
+  const lift = async () => {
+    clearTimeout(stuck);
+    root.classList.add('arriving'); root.classList.remove('covering', 'away');
+    panels.forEach((p, i) => p.style.setProperty('--n', i));
+    await Promise.race([document.fonts.ready, wait(600)]); await frame(); await frame();
+    root.classList.add('away'); theme.content = own;
+    await wait(680);
+    root.classList.remove('arriving', 'away'); root.style.setProperty('--veil', own);
+    dispatchEvent(new Event('opened'));
+  };
+  if (root.classList.contains('arriving')) lift();
+  // Going back can bring this page back exactly as it was left: covered
+  addEventListener('pageshow', e => { if (e.persisted && root.classList.contains('covering')) lift(); });
+
+  // Our own pages only: not new tabs, other sites, or places on this page
+  const inner = a => {
+    if (!a || a.target || a.hasAttribute('download')) return null;
+    const u = new URL(a.href, location);
+    return u.origin === location.origin && !(path(u) === path(location) && u.hash) ? u : null;
+  };
+  // Start fetching the next page as soon as a finger or pointer is on its link
+  const asked = new Set();
+  const early = e => {
+    const u = inner(e.target.closest?.('a[href]'));
+    if (!u || path(u) === path(location) || asked.has(u.pathname)) return;
+    asked.add(u.pathname); fetch(u.pathname).catch(() => asked.delete(u.pathname));
+  };
+  document.addEventListener('pointerover', early, { passive: true });
+  document.addEventListener('pointerdown', early, { passive: true });
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'), u = inner(a);
+    if (!u || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (path(u) === path(location)) { e.preventDefault(); return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+    if (calm) return;
+    e.preventDefault();
+    if (root.classList.contains('covering')) return;
+    const box = a.getBoundingClientRect(), x = e.detail ? e.clientX : box.left + box.width / 2;
+    const from = Math.min(3, Math.max(0, Math.floor(x / innerWidth * 4)));
+    panels.forEach((p, i) => p.style.setProperty('--n', Math.abs(i - from)));
+    const tone = tones[path(u).split('/').pop().replace('.html', '') || 'index'] || own;
+    root.style.setProperty('--veil', tone);
+    root.classList.remove('arriving', 'away'); veil.offsetWidth; root.classList.add('covering');
+    setTimeout(() => { theme.content = tone; dispatchEvent(new Event('covered')); location.href = u.href; }, 520);
+    stuck = setTimeout(lift, 7000);
+  });
+}
+
+/* Every button gives under the finger, springs back, and lets colour spread from where it was touched */
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const any = '.btn, button, summary, .days label, .grid label, .pick label, .top nav a', inked = '.btn, .count button, .tools button, .later, #cal button, label';
+  const find = e => { const b = e.target.closest?.(any); return b && !b.disabled ? b : null; };
+  const deep = b => b.offsetWidth > 420 ? .985 : .93;
+  let held, press;
+  const free = spring => {
+    if (!held) return;
+    const d = deep(held);
+    held.animate({ scale: spring ? [d, 1.045, .99, 1] : [d, 1] }, { duration: spring ? 380 : 160, easing: 'ease-out' });
+    press.cancel(); held = null;
+  };
+  document.addEventListener('pointerdown', e => {
+    free(false);
+    if (e.button || !(held = find(e))) return;
+    press = held.animate({ scale: [1, deep(held)] }, { duration: 110, easing: 'ease-out', fill: 'forwards' });
+  }, { passive: true });
+  document.addEventListener('pointerup', () => free(true), { passive: true });
+  document.addEventListener('pointercancel', () => free(false), { passive: true });
+  document.addEventListener('click', e => {
+    const b = find(e);
+    if (!b?.matches(inked)) return;
+    const host = b.matches('label') ? $('span', b) : b, r = host.getBoundingClientRect();
+    const x = e.detail ? e.clientX - r.left : r.width / 2, y = e.detail ? e.clientY - r.top : r.height / 2;
+    const size = 2 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)), dot = make('b', null, 'drop');
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+    host.append(dot);
+    dot.animate([{ transform: 'scale(0)', opacity: .38 }, { transform: 'scale(1)', opacity: .22, offset: .6 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.6,.3,1)' }).finished.finally(() => dot.remove());
+  }, true);
+}
+
 /* Top bar: turns solid on scroll. On the home page the hero logo shrinks into it.
    Browsers with scroll timelines run that move themselves; others get it from draw(). */
 {
@@ -65,7 +152,7 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
     e.target.src = e.target.dataset.src;
   }), { rootMargin: '300px' });
   const watch = () => $$('iframe[data-src]').forEach(f => near.observe(f));
-  document.documentElement.classList.contains('loading') ? addEventListener('opened', watch, { once: true }) : watch();
+  /\b(loading|arriving)\b/.test(document.documentElement.className) ? addEventListener('opened', watch, { once: true }) : watch();
 }
 
 /* Phone navigation */
@@ -74,7 +161,9 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
   const set = open => { burger.setAttribute('aria-expanded', open); nav.classList.toggle('open', open); document.body.classList.toggle('menu-open', open); };
   burger.addEventListener('click', () => set(burger.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); burger.focus(); } });
-  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  // Going to another page, the menu stays up until the panels have covered it
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() => { if (!document.documentElement.classList.contains('covering')) set(false); }); });
+  addEventListener('covered', () => set(false));
   matchMedia('(min-width:821px)').addEventListener('change', e => { if (e.matches) set(false); });
 }
 
@@ -113,7 +202,7 @@ if ($('.tools')) {
 
 /* Reserve: the guest taps a day and time, then sends us the request from their own WhatsApp */
 if ($('#book')) {
-  const form = $('#book'), send = $('#send'), sent = $('#sent'), later = form.later, times = $('.times'), igNote = $('#ig-note'), msg = $('#msg');
+  const form = $('#book'), send = $('#send'), sent = $('#sent'), later = $('.later'), cal = $('#cal'), times = $('.times'), igNote = $('#ig-note'), msg = $('#msg');
   const { wa, ig } = form.dataset, hours = JSON.parse(form.dataset.hours), promise = sent.textContent;
   const two = n => String(n).padStart(2, '0');
   // Dates are kept as YYYY-MM-DD and "today" is the date in Cairo, wherever the guest is
@@ -142,7 +231,47 @@ if ($('#book')) {
     card.firstChild.setAttribute('aria-label', say(v, { weekday: 'long', day: 'numeric', month: 'long' }));
     $('.days').append(card);
   }
-  later.min = plus(14);
+
+  // Calendar for later dates: days that are over, or have no tables left, cannot be tapped
+  const first = today.slice(0, 7), shift = (m, n) => { const [y, k] = m.split('-').map(Number), d = new Date(y, k - 1 + n, 1, 12); return `${d.getFullYear()}-${two(d.getMonth() + 1)}`; };
+  const last = shift(first, 6);
+  let month = first;
+  const showMonth = turn => {
+    const [y, m] = month.split('-').map(Number), grid = $('.cal-days');
+    $('.cal-top p').textContent = say(month + '-01', { month: 'long', year: 'numeric' });
+    $('[data-turn="-1"]').disabled = month === first; $('[data-turn="1"]').disabled = month === last;
+    grid.replaceChildren(...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => make('small', d)));
+    for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+      const v = `${month}-${two(d)}`, b = make('button', d);
+      b.type = 'button'; b.dataset.day = v; b.disabled = v < today || !slots(v).length;
+      b.setAttribute('aria-label', say(v, { weekday: 'long', day: 'numeric', month: 'long' })); b.setAttribute('aria-pressed', v === pick.day);
+      if (d === 1) b.style.gridColumnStart = date(v).getDay() + 1;
+      grid.append(b);
+    }
+    if (turn && !matchMedia('(prefers-reduced-motion:reduce)').matches) grid.animate([{ transform: `translateX(${turn * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+  const openCal = on => { cal.hidden = !on; later.setAttribute('aria-expanded', on); };
+  const setDay = v => {
+    pick.day = v;
+    const strip = $$('[name=day]').find(r => r.value === v);
+    $$('[name=day]').forEach(r => { r.checked = r === strip; });
+    $$('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === v));
+    later.classList.toggle('on', !strip);
+    later.textContent = strip ? 'Later date' : say(v, { weekday: 'short', day: 'numeric', month: 'long' });
+    showTimes(); draw();
+  };
+  later.addEventListener('click', () => { if (cal.hidden) { month = (pick.day || today).slice(0, 7); showMonth(); }
+    openCal(cal.hidden);
+    // Keep the whole month clear of the send bar on phones
+    if (!cal.hidden && cal.getBoundingClientRect().bottom > innerHeight - 110) later.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  });
+  cal.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.turn) { month = shift(month, +b.dataset.turn); return showMonth(+b.dataset.turn); }
+    setDay(b.dataset.day);
+    setTimeout(() => { if (cal.contains(document.activeElement)) later.focus({ preventScroll: true }); openCal(false); }, 320);
+  });
 
   const showTimes = () => {
     const all = slots(pick.day);
@@ -151,7 +280,7 @@ if ($('#book')) {
     for (const [title, list] of [['Afternoon', all.filter(t => t < 1020)], ['Evening', all.filter(t => t >= 1020)]]) {
       if (!list.length) continue;
       const grid = make('div', null, 'grid');
-      list.forEach(t => { const r = radio('time', t, clock(t)); r.firstChild.checked = t === pick.time; grid.append(r); });
+      list.forEach((t, i) => { const r = radio('time', t, clock(t)); r.style.setProperty('--i', i); r.firstChild.checked = t === pick.time; grid.append(r); });
       times.append(make('p', title), grid);
     }
     if (!all.length) times.append(make('p', 'We are closed that day. Please choose another.'));
@@ -206,19 +335,10 @@ if ($('#book')) {
     }
   });
   $$('[data-by]').forEach(b => b.addEventListener('click', () => { pick.guests = Math.min(30, Math.max(1, pick.guests + +b.dataset.by)); draw(); }));
-  later.addEventListener('click', () => { try { later.showPicker(); } catch { /* the browser opens it itself */ } });
   form.addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); });
   form.addEventListener('input', e => {
     const { name, value } = e.target;
-    if (name === 'day' || name === 'later') {
-      if (name === 'later') $$('[name=day]').forEach(r => { r.checked = false; }); else later.value = '';
-      // iPhones fill in today as soon as the calendar opens, which is not a choice (today has its own button)
-      pick.day = name === 'later' && value <= today ? '' : value;
-      $('.later').classList.toggle('on', !!(later.value && pick.day));
-      $('.later span').textContent = later.value && pick.day ? say(pick.day, { weekday: 'short', day: 'numeric', month: 'long' }) : 'Later date';
-      pick.day ? showTimes() : times.replaceChildren(make('p', 'Choose a day to see its times.'));
-      if (!pick.day) pick.time = null;
-    }
+    if (name === 'day') { openCal(false); return setDay(value); }
     if (name === 'time') pick.time = +value;
     draw();
   });
