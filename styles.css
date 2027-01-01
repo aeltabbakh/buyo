@@ -59,26 +59,29 @@ button{cursor:pointer}
 .stage svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .leaving .loader i{transform:translateY(-101%)}
 .leaving .stage{transform:translateY(-22vh);opacity:0}
-.loading:not(.leaving) .home .sushi{animation-play-state:paused}
+/* The loader waits for the page to settle (.go), and everything else waits for the loader */
+.loading:not(.go) .stage *,.loading:not(.leaving) body>:not(.loader) *{animation-play-state:paused!important}
+.loading .loader i,.loading .stage,.loading .bowl,.loading .cup,.loading .cup svg{will-change:transform}
 .bowl{position:absolute;left:calc(var(--x)*var(--u));top:calc(26*var(--u));width:calc(var(--w)*var(--u));height:calc(46*var(--u));fill:#413d3e;animation:dip .4s var(--d) ease-out}
 .cup{position:absolute;inset:0;overflow:hidden;fill:var(--orange);animation:cup .5s var(--d) linear both}
 .cup svg{animation:glyph .5s var(--d) linear both}
-.b0{--d:.3s}.b1{--d:.72s}.b2{--d:1.14s}.b3{--d:1.56s}
+.b0{--d:.4s}.b1{--d:.9s}.b2{--d:1.4s}.b3{--d:1.9s}
 @keyframes cup{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 @keyframes glyph{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,0,0)}}
 @keyframes dip{30%{transform:translate3d(0,calc(2.6*var(--u)),0)}}
 .hop-x,.hop-y,.spin{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.hop-x{animation:hopx 2s linear both}
-.hop-y{animation:hopy 2s both}
-.spin{transform-origin:0 calc(-9*var(--u));animation:spin 2s linear both}
+.hop-x{animation:hopx 1.9s linear both}
+.hop-y{animation:hopy 1.9s both}
+.spin{transform-origin:0 calc(-9*var(--u));animation:spin 1.9s linear both}
 .stage .pose{inset:auto;bottom:0;left:calc(var(--w)*var(--u)/-2);width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));fill:#fff;opacity:0}
-.p1{animation:pose1 2s step-end both}.p2{animation:pose2 2s step-end both}.p3{animation:pose3 2s step-end both}
-@keyframes hopx{0%,19%{transform:translate3d(calc(17.0*var(--u)),0,0)}36%,40%{transform:translate3d(calc(35.3*var(--u)),0,0)}57%,61%{transform:translate3d(calc(54.0*var(--u)),0,0)}78%,100%{transform:translate3d(calc(73.0*var(--u)),0,0)}}
-@keyframes hopy{0%{transform:translate3d(0,calc(-68.0*var(--u)),0);animation-timing-function:ease-in}15%,19%{transform:translate3d(0,calc(39.5*var(--u)),0);animation-timing-function:ease-out}27%{transform:translate3d(0,calc(22.0*var(--u)),0);animation-timing-function:ease-in}36%,40%{transform:translate3d(0,calc(39.0*var(--u)),0);animation-timing-function:ease-out}48%{transform:translate3d(0,calc(21.0*var(--u)),0);animation-timing-function:ease-in}57%,61%{transform:translate3d(0,calc(39.0*var(--u)),0);animation-timing-function:ease-out}69%{transform:translate3d(0,calc(17.0*var(--u)),0);animation-timing-function:ease-in}78%,100%{transform:translate3d(0,calc(33.5*var(--u)),0)}}
-@keyframes spin{0%,19%{transform:rotate(0)}36%,40%{transform:rotate(360deg)}57%,61%{transform:rotate(720deg)}78%,100%{transform:rotate(1080deg)}}
-@keyframes pose1{0%{opacity:1}27%{opacity:0}69%,100%{opacity:1}}
-@keyframes pose2{0%{opacity:0}27%{opacity:1}48%,100%{opacity:0}}
-@keyframes pose3{0%{opacity:0}48%{opacity:1}69%,100%{opacity:0}}
+.p1{animation:pose1 1.9s step-end both}.p2{animation:pose2 1.9s step-end both}.p3{animation:pose3 1.9s step-end both}
+@keyframes hopx{0%{transform:translate3d(calc(2.4*var(--u)),0,0)}21.05%{transform:translate3d(calc(17*var(--u)),0,0)}47.37%{transform:translate3d(calc(35.3*var(--u)),0,0)}73.68%{transform:translate3d(calc(54*var(--u)),0,0)}100%{transform:translate3d(calc(73*var(--u)),0,0)}}
+@keyframes hopy{0%{transform:translate3d(0,calc(-68*var(--u)),0);animation-timing-function:cubic-bezier(.33,0,.67,.33)}21.05%{transform:translate3d(0,calc(39.5*var(--u)),0);animation-timing-function:cubic-bezier(.33,.67,.67,1)}34.21%{transform:translate3d(0,calc(22*var(--u)),0);animation-timing-function:cubic-bezier(.33,0,.67,.33)}47.37%{transform:translate3d(0,calc(39*var(--u)),0);animation-timing-function:cubic-bezier(.33,.67,.67,1)}60.53%{transform:translate3d(0,calc(21*var(--u)),0);animation-timing-function:cubic-bezier(.33,0,.67,.33)}73.68%{transform:translate3d(0,calc(39*var(--u)),0);animation-timing-function:cubic-bezier(.33,.67,.67,1)}86.84%{transform:translate3d(0,calc(16*var(--u)),0);animation-timing-function:cubic-bezier(.33,0,.67,.33)}100%{transform:translate3d(0,calc(33.5*var(--u)),0)}}
+/* One steady turn per hop, upright at every landing */
+@keyframes spin{from{transform:rotate(-288deg)}to{transform:rotate(1080deg)}}
+@keyframes pose1{0%{opacity:1}21.05%{opacity:0}73.68%,100%{opacity:1}}
+@keyframes pose2{0%{opacity:0}21.05%{opacity:1}47.37%,100%{opacity:0}}
+@keyframes pose3{0%{opacity:0}47.37%{opacity:1}73.68%,100%{opacity:0}}
 
 /* Header */
 .top{position:fixed;inset:0 0 auto;height:var(--top);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--gutter);color:var(--white)}

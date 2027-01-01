@@ -9,9 +9,13 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const ready = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
     const skip = new Promise(r => { $('.loader').addEventListener('click', r, { once: true }); addEventListener('keydown', r, { once: true }); });
-    Promise.race([skip, Promise.all([wait(2250), Promise.race([ready, wait(5000)])])]).then(() => {
+    // Start only once fonts are in and the page has been drawn, so nothing interrupts the animation
+    const frame = () => new Promise(r => requestAnimationFrame(r));
+    const settled = Promise.race([document.fonts.ready, wait(900)]).then(frame).then(frame).then(() => wait(60));
+    const played = settled.then(() => { root.classList.add('go'); return wait(2500); });
+    Promise.race([skip, Promise.all([played, Promise.race([ready, wait(5000)])])]).then(() => {
       root.classList.add('leaving');
-      setTimeout(() => root.classList.remove('loading', 'leaving'), 1050);
+      setTimeout(() => { root.classList.remove('loading', 'leaving', 'go'); dispatchEvent(new Event('opened')); }, 1050);
     });
   }
 }
@@ -60,7 +64,8 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
     near.unobserve(e.target);
     e.target.src = e.target.dataset.src;
   }), { rootMargin: '300px' });
-  $$('iframe[data-src]').forEach(f => near.observe(f));
+  const watch = () => $$('iframe[data-src]').forEach(f => near.observe(f));
+  document.documentElement.classList.contains('loading') ? addEventListener('opened', watch, { once: true }) : watch();
 }
 
 /* Phone navigation */
