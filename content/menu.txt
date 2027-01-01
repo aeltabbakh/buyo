@@ -1,0 +1,123 @@
+// buyo menu. Run "node build.mjs" after any change.
+// @ chapter title | artwork | background     # section | note     Dish|price|description
+// Add * after a dish name for starred, ^ for spicy.
+
+@ Small plates | edamame | white
+# Soup
+Hot & Sour^|395|Shrimp, tofu, and mixed mushrooms in a hot and sour soup
+
+# Umami
+Sea Salt Edamame|350
+Chilli Garlic Edamame^|360
+Sunomono|150|Pickled cucumber vinaigrette with a subtle spicy kick
+Pickled Kimchi^|140|Spicy pickled cabbage
+Napa Salad|250|Asian slaw with miso goma dressing
+
+# Salads
+Namayasi Salmon|620|Raw salmon with mixed greens topped with namayasi dressing
+Ebi & Crab|595|Grilled shrimp & shredded crab with mixed greens topped with ginger mayo
+
+# Kickstarters
+Beef Gyoza*|470
+Truffle Mushroom Gyoza|350
+Fire Crackers^|430|Crispy chicken thigh with buyō spicy sauce
+Fried Calamari*^|590|With chilli jam
+Crispy Corn|300|Fried sweet corn topped with kosho mayo
+Truffle Fries|330|Crispy fries with truffle & Parmesan
+
+# Raw starters
+Ceviche Seabass*|650|Seabass with avocado, sweet corn & jalapeño served with ceviche sauce
+Beef Tataki|650|Seared beef tenderloin with garlic ponzu
+Salmon Carpaccio|790|With black truffle
+Tuna Crudo|590|With ponzu dressing
+
+@ Skewers & sandwiches | skewers | mint
+# From the robata|3 skewers
+Beef Satay|720|With tangy beef sauce
+Chicken Satay|420|Chicken thigh with wafu sauce
+Seafood Satay^|640|With chilli garlic sauce
+
+# Hand held sandwiches
+Chicken Sando*|495|Breaded chicken breast with Asian coleslaw & tonkatsu mayo
+Steak Sando|750|Crispy beef tenderloin with caramelized onion & sweet chilli soy
+Fish Burger|500|Panko crumbed white fish with Asian tartar sauce
+Shrimp Bao Bun|450|Fried shrimp with spicy mayo (2 pcs)
+
+@ Noodles | wok | orange
+# Swirl
+Beef Miso Ramen|630|Rich sesame miso broth with ramen, beef fillet, mushrooms, topped with an egg
+Shrimp Ramen|690|Shrimp bisque broth with ramen, shrimp, and mushrooms, topped with an egg
+Beef Yakisoba|630|Stir-fried noodles with beef and vegetables in sweet chilli soy sauce
+Chicken Yakisoba|480|Stir-fried noodles with chicken and vegetables in a sweet chilli soy sauce
+Shrimp Soba|670|Soba noodles with shrimp and vegetables in a sweet oyster sauce
+Yaki Beef Udon|650|Tender beef with udon noodles, mushrooms, & vegetables in a tangy yaki sauce
+Truffle Udon*|720|Creamy truffle udon with wild mushrooms, topped with Parmesan
+Shrimp Udon|690|Shrimp with udon in creamy gochujang sauce, topped with Parmesan
+
+@ Claypots & mains | sumo | white
+# Claypot
+Short-Ribs Claypot|750|Slow-braised short ribs in rich beef sauce, served over buttery rice
+Seafood Claypot*|820|Shrimp and calamari with vegetables in ginger-garlic sauce, served over buttery rice
+Mushroom Claypot|590|Mixed mushrooms in a rich truffle sauce, mixed in buttery rice
+
+# The main act
+Beef Tenderloin|1,975|Premium imported beef tenderloin served with chilli garlic beef sauce
+Salmon Teriyaki*|1,100|With broccolini & sweet potato purée
+Glazed Soy Chicken|595|Chicken thighs with savory sauce and a hint of sweetness
+
+# Side stories
+Steamed Rice|155
+Veg. Fried Rice|225
+Truffle Fried Rice|340
+
+@ Rolls | roll3 | white | raw bar starts here
+# buyō rolls
+Spicy Hamachi Roll*|600|Spicy hamachi tartar / avocado
+Beef Roll|550|Torched beef / crab / avocado / kimchi mayo
+Crispy Crab & Salmon|600|Crab / salmon / kizami wasabi mayo
+Tempura Ebi Roll|485|Tempura shrimp / cucumber / avocado / spicy mayo sauce
+Crab Roll|400|Crab / avocado / cucumber / kosho mayo sauce
+Parmesan Roll|490|Salmon / crab / torched parmesan sauce
+Crispy Salmon Tartar*|650|Salmon / fried roll / truffle mayo
+Tokyo Spice Roll|650|Shrimp / crab / salmon / kizami wasabi mayo
+Oshi Salmon Roll|600|Salmon / shrimp tempura / sesame sweet mayo
+Kurnai Roll|550|Tuna / shrimp / crab / tangy mayo sauce
+Salmon Avocado|470|Salmon / avocado / kizami wasabi
+Veggie Roll|295|Mushroom / carrots / avocado / kosho mayo sauce
+
+@ Cut & pressed | roll2 | mint
+# Sashimi|3 pcs
+Salmon|480
+Tuna|400
+Hamachi|450
+
+# Nigiri deluxe|1 pc
+Salmon|175
+Tuna|160
+Seabass|150
+Shrimp|150
+Hamachi|165
+Torched Beef|160
+
+@ By hand | roll4 | white
+# Temaki handroll|1 pc
+Salmon|450
+Spicy Tuna|350
+Hamachi|400
+Crab Meat|450
+Veggie|275
+
+# The grab|2 pcs
+Torched Salmon|450
+Tuna Tartar|350
+Torched Beef|380
+Snow Crab|450
+Avo Twist|275
+
+@ Desserts | dancer | mint
+# Desserts
+Churros|380|Vanilla & chocolate churros served with mango-passion and chocolate sauce
+Matcha Pudding|320|Creamy matcha pudding topped with cranberries & dark chocolate
+Pistachio Brûlée*|395|Creamy pistachio crème brûlée topped with cranberries
+Sesame Chocolate Fondant|350|Warm sesame chocolate fondant served with silky vanilla ice cream
+
