@@ -145,7 +145,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
 /* Save work: moving artwork rests while off screen, and Instagram posts load only when close */
 {
   const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '80px' });
-  $$('.home, main .dancer, .track, .noren, .poster, .parade, .follow').forEach(el => rest.observe(el));
+  $$('.home, main .dancer, .track, .noren, .poster, .parade, .follow, .ways>div, .shade').forEach(el => rest.observe(el));
   const near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
@@ -200,30 +200,33 @@ if ($('.tools')) {
   $$('.sec').forEach(s => spy.observe(s));
 }
 
-/* Journal: a poster opens its Instagram post over the page */
+/* Journal: a photo opens large, and a poster or film opens its Instagram post, over the page */
 if ($('.viewer')) {
   const box = $('.viewer'), posters = $$('.poster'), slot = $('.v-post'), link = $('.viewer a');
   let at = 0;
   const show = i => {
     at = (i + posters.length) % posters.length;
     const p = posters[at], id = p.dataset.post;
-    $('.v-kind').textContent = $('small', p).textContent;
-    $('#v-title').textContent = $('.cap span', p).textContent;
+    $('.v-kind').textContent = p.dataset.kind;
+    $('#v-title').textContent = p.dataset.title;
     link.href = `https://www.instagram.com/${id}/`;
-    $('iframe', slot)?.remove();
+    $('iframe,.full', slot)?.remove();
+    box.scrollTop = 0;
+    const still = p.classList.contains('still');
+    slot.classList.toggle('photo', still);
+    if (still) { const pic = $('img', p).cloneNode(); pic.className = 'full'; pic.loading = 'eager'; slot.append(pic); return; }
     const f = make('iframe');
     f.title = $('#v-title').textContent; f.allowFullscreen = true; f.allow = 'autoplay; encrypted-media; fullscreen'; f.scrolling = 'no';
     f.addEventListener('load', () => f.classList.add('in'));
     f.src = `https://www.instagram.com/${id.replace('reel/', 'p/')}/embed/`;
     slot.append(f);
-    box.scrollTop = 0;
   };
   posters.forEach((p, i) => p.addEventListener('click', () => { show(i); document.documentElement.classList.add('viewing'); box.showModal(); }));
   $$('[data-step]', box).forEach(b => b.addEventListener('click', () => show(at + +b.dataset.step)));
   $('.v-close').addEventListener('click', () => box.close());
   box.addEventListener('click', e => { if (e.target === box) box.close(); });
   box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
-  box.addEventListener('close', () => { $('iframe', slot)?.remove(); document.documentElement.classList.remove('viewing'); posters[at].focus({ preventScroll: true }); });
+  box.addEventListener('close', () => { $('iframe,.full', slot)?.remove(); document.documentElement.classList.remove('viewing'); posters[at].focus({ preventScroll: true }); });
 }
 
 /* Reserve: the guest taps a day and time, then sends us the request from their own WhatsApp */

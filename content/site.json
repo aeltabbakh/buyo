@@ -13,49 +13,134 @@
   "mapQuery": "Buyo Asian Restaurant - 5A by waterway",
   "posts": [
     {
+      "photo": "grill",
+      "size": "big",
       "post": "p/DhnLKTRDjbY",
-      "title": "Things to cross off your 2027 bucket list",
-      "look": "list"
+      "title": "Straight off the charcoal",
+      "alt": "Skewers with a wedge of lemon smoking on a small charcoal grill"
     },
     {
+      "photo": "bowls",
+      "size": "tall",
       "post": "reel/DhVMkKLuDKS",
+      "film": true,
       "title": "Stacked and steaming",
-      "look": "bowls"
+      "alt": "Drawn noodles, prawns and egg leaping out of a stack of grey bowls"
     },
     {
-      "post": "p/Dg-GxtRCCLW",
-      "title": "It starts with",
-      "look": "curtain"
+      "look": "list",
+      "post": "p/DhnLKTRDjbY",
+      "title": "Things to cross off your 2027 bucket list"
     },
     {
+      "photo": "salmon",
+      "size": "wide",
+      "post": "reel/DhVMkKLuDKS",
+      "title": "The first cut",
+      "alt": "A long knife slicing into a block of salmon"
+    },
+    {
+      "photo": "room",
+      "size": "tall",
       "post": "reel/DhKqZvmtybb",
-      "title": "Through the keyhole",
-      "look": "keyhole"
+      "title": "The room, lamps on",
+      "alt": "The dining room, with koi and dragon paintings between two tall curved lamps"
     },
     {
+      "look": "hands",
+      "post": "reel/Df61rMAu-wE",
+      "film": true,
+      "title": "Ditch the tools"
+    },
+    {
+      "photo": "emblem",
+      "post": "reel/DhVMkKLuDKS",
+      "title": "The keeper, on every back",
+      "alt": "The horned keeper embroidered in white on the back of a black chef jacket"
+    },
+    {
+      "photo": "lamp",
+      "size": "tall",
       "post": "reel/DhFuAMht5lz",
+      "film": true,
       "title": "Off the chopsticks",
-      "look": "lift"
+      "alt": "A drawn figure sliding down chopsticks beside a glowing wall lamp"
     },
     {
-      "post": "p/DgxJ1Bto7y1",
-      "title": "Your next favourite place is closer than you think",
-      "look": "closer"
+      "photo": "fountain",
+      "post": "reel/Dgc46OTIBwm",
+      "title": "A stop by the water",
+      "alt": "The glazed keeper statue standing beside a fountain"
     },
     {
+      "photo": "table",
+      "size": "wide",
+      "post": "p/DhnLKTRDjbY",
+      "title": "Room for good company",
+      "alt": "A round table set with plates and chopsticks"
+    },
+    {
+      "look": "curtain",
+      "post": "p/Dg-GxtRCCLW",
+      "title": "It starts with"
+    },
+    {
+      "photo": "belt",
+      "size": "wide",
       "post": "p/DhSk2_yO-tO",
       "title": "Ready when you are",
-      "look": "ready"
+      "alt": "Two hands tying the belt of a dark apron"
     },
     {
-      "post": "reel/Df61rMAu-wE",
-      "title": "Ditch the tools",
-      "look": "hands"
+      "photo": "painting",
+      "size": "tall",
+      "post": "p/DhnLKTRDjbY",
+      "title": "The wave wall",
+      "alt": "A painting of waves and a hand with chopsticks, lit by two curved lamps"
     },
     {
+      "photo": "front",
+      "size": "tall",
+      "post": "reel/Dgc46OTIBwm",
+      "title": "Almost home",
+      "alt": "The keeper statue in front of the red doors, under the restaurant sign"
+    },
+    {
+      "look": "lines",
       "post": "p/DgFFhooO4jL",
-      "title": "The first lines to a world of motion",
-      "look": "lines"
+      "title": "The first lines to a world of motion"
+    },
+    {
+      "look": "closer",
+      "post": "p/DgxJ1Bto7y1",
+      "title": "Your next favourite place is closer than you think"
+    },
+    {
+      "photo": "plates",
+      "size": "tall",
+      "post": "reel/Dgc46OTIBwm",
+      "film": true,
+      "title": "The long way to the front door",
+      "alt": "A drawn white figure leaning out from behind old wooden plates"
+    },
+    {
+      "photo": "statues",
+      "size": "wide",
+      "post": "p/Dg-GxtRCCLW",
+      "title": "Two keepers on the ledge",
+      "alt": "Two glazed statues on a tiled ledge"
+    },
+    {
+      "look": "keyhole",
+      "post": "reel/DhKqZvmtybb",
+      "film": true,
+      "title": "Through the keyhole"
+    },
+    {
+      "photo": "carved",
+      "post": "p/Dg-GxtRCCLW",
+      "title": "Carved into the wall",
+      "alt": "The keeper carved into a clay red wall"
     }
   ],
   "tiktok": "buyo.eg"

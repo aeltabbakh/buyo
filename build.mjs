@@ -12,6 +12,11 @@ const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
 // White artwork is written as its own file: recolouring with a CSS filter is slow on phones
 const whites = new Set();
 const white = name => { if (!whites.has(name)) { whites.add(name); writeFileSync(at(`assets/${name}-white.svg`), read(`assets/${name}.svg`).replace(/#[0-9a-f]{6}/g, '#ffffff')); } return name + '-white'; };
+const photo = (name, alt = '', cls = '') => {
+  const d = readFileSync(at(`assets/photos/${name}.jpg`)); let i = 2;
+  while (!(d[i + 1] >= 0xc0 && d[i + 1] <= 0xc2)) i += 2 + d.readUInt16BE(i + 2);
+  return `<img src="assets/photos/${name}.jpg" width="${d.readUInt16BE(i + 7)}" height="${d.readUInt16BE(i + 5)}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async">`;
+};
 const img = (name, alt = '', cls = '') => `<img src="assets/${/\bwhite\b/.test(cls) ? white(name) : name}.svg" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''}>`;
 const wa = site.whatsapp.replace(/\D/g, '');
 const waLink = wa && `https://wa.me/${wa}`;
@@ -134,9 +139,6 @@ const hero = (cls, title, text, extra = '') => `<div class="hero inner ${cls}">$
 const H = t => `<span class="display xl">${t}</span>`;
 
 /* ---------- home ---------- */
-// The two seating scenes. Anything that moves is its own element, so phones only slide it and never redraw it.
-const pot = (x, y, fill, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${fill}"><ellipse cx="0" cy="-20" rx="29" ry="20"/><path d="M-26 -26q-18 -4 -22 -18l7 -3q6 12 20 10z"/><path d="M25 -32q22 2 16 17q-4 10 -18 9" fill="none" stroke="${fill}" stroke-width="5"/><rect x="-13" y="-44" width="26" height="6" rx="3"/><circle cy="-48" r="5"/></g>`;
-const plate = (x, y, r, a, c) => `<circle cx="${x}" cy="${y - r}" r="${r}" fill="${a}"/><circle cx="${x}" cy="${y - r}" r="${r * .62}" fill="none" stroke="${c}" stroke-width="3"/>`;
 
 page('index', 'buyō | Asian dining at 5A by the Waterway', 'buyō is an Asian dining experience at 5A by the Waterway, New Cairo: ramen and udon, robata skewers, claypots and a full raw bar.', `<div class="hero home">
 ${img('face', '', 'face')}
@@ -147,10 +149,11 @@ ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tu
 
 <section class="say"><div class="wrap"><p class="display">Noodles lifted from the wok, skewers off the robata, fish cut at the raw bar. Everything here is in motion.</p>${dancer()}</div></section>
 
+<!-- Not links for now. They will open photos of each once we have them. -->
 <div class="ways">
-<a class="noodles" href="menu.html#swirl">${img('wok')}<div class="words"><h2 class="display">Swirl</h2><p>Ramen, yakisoba, soba and udon.</p></div></a>
-<a class="raw" href="menu.html#raw-bar">${img('roll2')}<div class="words"><h2 class="display">Raw bar</h2><p>Rolls, sashimi, nigiri and temaki.</p></div></a>
-<a class="robata" href="menu.html#from-the-robata">${img('skewers')}<div class="words"><h2 class="display">Robata</h2><p>Beef, chicken and seafood satay.</p></div></a>
+<div class="noodles">${img('wok')}<div class="words"><h2 class="display">Swirl</h2><p>Ramen, yakisoba, soba and udon.</p></div></div>
+<div class="raw">${img('roll2')}<div class="words"><h2 class="display">Raw bar</h2><p>Rolls, sashimi, nigiri and temaki.</p></div></div>
+<div class="robata">${img('skewers')}<div class="words"><h2 class="display">Robata</h2><p>Beef, chicken and seafood satay.</p></div></div>
 </div>
 
 <section class="photos"><div class="wrap"><div class="split"><h2 class="display">A look inside</h2><a class="btn ink" href="journal.html">See more photos</a></div>
@@ -171,34 +174,44 @@ page('menu', 'Menu | buyō', 'The full buyō menu: small plates, robata skewers,
 /* ---------- story ---------- */
 const words = [['Robata', 'Japanese grilling over an open hearth, usually on skewers.', 'menu.html#from-the-robata'], ['Gyoza', 'Thin-skinned dumplings, folded and crimped along one edge.', 'menu.html#kickstarters'], ['Tataki', 'Seared hard on the outside, left rare inside, then sliced.', 'menu.html#raw-starters'], ['Ponzu', 'A sharp dressing of citrus and soy.', 'menu.html#raw-starters'], ['Goma', 'Sesame. With miso it dresses our Napa salad.', 'menu.html#umami'], ['Kosho', 'Short for yuzu kosho, a paste of citrus peel, chilli and salt.', 'menu.html#kickstarters'], ['Yakisoba', 'Noodles stir-fried in a savoury sauce.', 'menu.html#swirl'], ['Udon', 'Thick, soft wheat noodles with a good chew.', 'menu.html#swirl'], ['Soba', 'Thin noodles made with buckwheat.', 'menu.html#swirl'], ['Sando', 'The Japanese sandwich, on soft bread.', 'menu.html#hand-held-sandwiches'], ['Nigiri', 'A slice of fish over a small hand-pressed block of rice.', 'menu.html#nigiri-deluxe'], ['Temaki', 'A cone of nori rolled by hand, best eaten at once.', 'menu.html#temaki-handroll'], ['Hamachi', 'Yellowtail, a rich and buttery fish.', 'menu.html#sashimi'], ['Ebi', 'Shrimp.', 'menu.html#buyo-rolls']];
 page('story', 'Story | buyō', 'Why buyō is named after dance, who the figures are, and what the words on the menu mean.',
-  hero('rust', H('A restaurant named after a dance'), 'Weight, balance, a held pose, a release. Dancers know it, and so do cooks.', dancer('white art')) + `
-<section class="cast"><div class="wrap"><h2 class="display">Meet the figures</h2><p class="lead">Three of them live on our menu. Each is caught halfway through a move.</p></div>
-<div class="trio">${[['rust', 1, 'The reach', 'One arm up, the rest of the body following.'], ['green', 2, 'The fall', 'Upside down and entirely calm about it.'], ['orange', 3, 'The landing', 'Low, wide and steady. Dinner is served.']].map(([c, n, t, d]) => `<div class="${c}">${img('figure' + n, '', 'white')}<h3 class="display">${t}</h3><p>${d}</p></div>`).join('')}</div></section>
-<section class="room"><div class="wrap"><div><h2 class="display">The room</h2><p>Clay-coloured walls and dark timber. Shelves of teapots, lanterns and old wooden plates. Light kept low and warm, with outdoor tables on the terrace.</p><p>The face behind our pages is the one behind our menu. Step back and you will see the eyes first.</p><a class="btn" href="journal.html">See it on the journal</a></div><div class="mask" role="img" aria-label="A stylised theatre mask, the pattern behind the menu"></div></div></section>
+  hero('rust', H('A restaurant named after a dance'), 'A legend about a cook, a curtain and three shadows that would not sit down.', dancer('white art')) + `
+<section class="tale knife">${photo('salmon', 'A long knife slicing into a block of salmon')}<div><h2 class="display">The cook who kept time</h2><p>Long ago, in a harbour town that no map bothered to name, there was a cook who worked to the beat of her own knife. One, two, turn. One, two, lift.</p><p>Sailors came in for the noodles. By the second bowl their feet were tapping. By the third, the whole room was moving and nobody could say who had started it.</p></div></section>
+
+<section class="tale shadows"><div class="shade" aria-hidden="true">${[1, 2, 3].map(n => `<span>${figure(n, '#231f20')}</span>`).join('')}</div><div class="wrap"><h2 class="display">The night the shadows stayed</h2><p>One winter evening she hung a red curtain across the kitchen door and lit a single lamp behind it. Her shadow fell on the cloth in three pieces: one reaching, one falling, one landing.</p><p>She finished the last order, blew out the lamp and went up to bed. The shadows did not.</p></div></section>
+
+<section class="cast"><div class="wrap"><h2 class="display">By morning there were three of them</h2><p class="lead">They had eaten the gyoza, rearranged the bowls and learned her dance. She gave each of them a name and a job.</p></div>
+<div class="trio">${[['rust', 1, 'The reach', 'Always after the thing on the highest shelf. Climbs lamps, swings from chopsticks and has never once asked for help.'], ['green', 2, 'The fall', 'Upside down and entirely calm about it. Has dropped into every bowl in the house and calls it tasting.'], ['orange', 3, 'The landing', 'Low, wide and steady. Catches the other two, then catches dinner. Nothing has ever hit the floor.']].map(([c, n, t, d]) => `<div class="${c}">${img('figure' + n, '', 'white')}<div><h3 class="display">${t}</h3><p>${d}</p></div></div>`).join('')}</div></section>
+
+<section class="tale keeper"><div><h2 class="display">The one who stands still</h2><p>Three dancers in one kitchen need somebody to watch the door. So the cook shaped a keeper out of clay, with horns that curl like steam and hands folded in its sleeves, and glazed it the colour of strong tea.</p><p>Every night at closing the keeper counts the dancers back in. One. Two. It has never got to three.</p><p>Our chefs wear the keeper on their backs, so that somebody is always watching the pass.</p></div><div class="pair">${photo('shelf', 'The glazed keeper statue on a dark shelf against carved wood')}${photo('emblem', 'The keeper embroidered in white on the back of a black chef jacket')}</div></section>
+
+<section class="tale road"><div class="wrap"><h2 class="display">They followed the water</h2><p class="lead">When the cook hung up her knife, the dancers rolled the curtain, stacked the bowls and set off with the keeper at the front. They were looking for a floor with a good echo.</p></div>
+<ol>${[['fountain', 'The keeper beside a fountain', 'They kept to rivers and harbours, and stopped wherever there was something to splash in.'], ['street', 'The keeper on a pavement beside a glass building', 'In New Cairo the keeper stood in the sun for a whole morning, listening.'], ['escalator', 'The keeper riding up an escalator', 'It took the escalator. Clay knees do not do stairs.'], ['front', 'The keeper outside the red doors, under the restaurant sign', 'Then a red door by the Waterway. The dancers knocked in time, and it opened.']].map(([n, alt, t]) => `<li>${photo(n, alt)}<p>${t}</p></li>`).join('')}</ol></section>
+
+<section class="tale now">${photo('room', 'The dining room, with koi and dragon paintings between two tall curved lamps')}<div><h2 class="display">They are still here</h2><p>Clay-coloured walls, dark timber, lamps bent like bamboo. Somewhere between the first plate and the last, you may feel the room lean slightly to the left. That is them.</p>
+<dl>${[['On the menu', 'Hanging over the salmon roll and landing between the gyoza.'], ['On the ledge', 'The keeper, in green and in black, above the round table.'], ['On the wall', 'Carved into the red clay. Look up.'], ['On these pages', 'The pattern behind every title is a face. Step back and you will see the eyes.']].map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl><a class="btn" href="journal.html">See them in the journal</a></div></section>
+
+<section class="moves"><div class="wrap"><h2 class="display">Dinner in five moves</h2><p class="lead">The cook left one instruction: a meal should go somewhere. This is the order we would dance it in.</p>
+<ol>${[['edamame', 'The opening pose', 'Small plates in the middle, everybody reaching at once.', 'kickstarters'], ['roll3', 'The cut', 'Cold, clean and quick, from the raw bar.', 'raw-bar'], ['skewers', 'The flare', 'Robata skewers, straight off the heat.', 'from-the-robata'], ['wok', 'The swirl', 'Noodles. Lift high, lean in, mind your shirt.', 'swirl'], ['figure3', 'The bow', 'Dessert, and then a slow walk by the water.', 'desserts']].map(([a, t, d, h]) => `<li><a href="menu.html#${h}">${img(a)}<h3 class="display">${t}</h3><p>${d}</p></a></li>`).join('')}</ol></div></section>
 <section class="words-sec"><div class="wrap"><h2 class="display">Words on our menu</h2><p class="lead">A short guide, so you can order without asking. You can still ask.</p><dl>${words.map(([w, d, h]) => `<div><dt><a href="${h}">${w}</a></dt><dd>${d}</dd></div>`).join('')}</dl></div></section>
 ${cta()}`);
 
 /* ---------- journal ---------- */
-// A drawn poster for each Instagram post. Tapping one opens the real post over the page.
-const bowl = (y, c) => `<path fill="${c}" d="M52 ${y}h136q-4 44 -40 52h-56q-36 -8 -40 -52z"/><path d="M52 ${y}h136" stroke="#ecf1ed" stroke-width="3"/>`;
+// Photos and drawn posters, mixed. A photo opens large; a poster or a film opens the real Instagram post.
 const looks = {
-  list: ['big', `<span class="bucket">${['roll1', 'skewers', 'wok'].map((n, i) => `<span style="--i:${i}"><i></i>${img(n, '')}<b></b></span>`).join('')}</span>`],
-  bowls: ['tall', `<svg class="stack" viewBox="0 0 240 330"><g fill="none" stroke="#ecf1ed" stroke-width="7" stroke-linecap="round"><path d="M96 150Q78 100 104 70T98 12"/><path d="M116 150Q102 104 122 74T114 12"/><path d="M136 150Q128 100 140 70T130 12"/></g><path d="M62 30L196 2M62 42L200 22" stroke="#231f20" stroke-width="6" stroke-linecap="round"/></svg><svg class="stack still" viewBox="0 0 240 330">${[278, 246, 214, 182, 150].map((y, i) => bowl(y, i % 2 ? '#3b3536' : '#231f20')).join('')}</svg>`],
-  curtain: ['tall', `${figure(2, '#ecf1ed', 'behind')}<span class="drape"></span><span class="drape right"></span>`],
-  keyhole: ['', `<span class="peek">${`<svg viewBox="0 0 400 200"><path fill="#ab3b24" d="M0 0h400v200H0z"/><path fill="#231f20" d="M0 150h400v10H0z"/>${pot(70, 150, '#ecf1ed', 1.3)}${plate(190, 150, 34, '#e4703a', '#ab3b24')}${pot(320, 150, '#e4703a', 1.3)}</svg>`}</span><svg class="door" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><path fill="#231f20" fill-rule="evenodd" d="M-400 -400H800V800H-400zM200 60a62 62 0 0 0 -30 116l-26 104h112l-26 -104a62 62 0 0 0 -30 -116z"/></svg>`],
-  lift: ['wide', img('sushi-hero', '', 'swing')],
-  ready: ['', figure(3, '#ecf1ed', 'solo')],
+  list: ['tall', `<span class="bucket">${['roll1', 'skewers', 'wok'].map((n, i) => `<span style="--i:${i}"><i></i>${img(n, '')}<b></b></span>`).join('')}</span>`],
+  curtain: ['tall', `${photo('booth', '', 'behind')}<span class="drape"></span><span class="drape right"></span>`],
+  keyhole: ['', `<span class="peek">${photo('room')}</span><svg class="door" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><path fill="#231f20" fill-rule="evenodd" d="M-400 -400H800V800H-400zM200 60a62 62 0 0 0 -30 116l-26 104h112l-26 -104a62 62 0 0 0 -30 -116z"/></svg>`],
   closer: ['tall', img('face', '', 'white pattern') + img('sumo', '', 'swing')],
   hands: ['', img('roll2', '', 'bob') + figure(2, '#231f20', 'under')],
   lines: ['', `<span class="trio3 drawn">${[1, 2, 3].map(n => figure(n, 'none')).join('')}</span>`],
 };
-const poster = ({ post, title, look }, i) => {
-  const [size, art] = looks[look] || ['', figure(i % 3 + 1, '#ecf1ed', 'solo')], film = post.startsWith('reel/');
-  return `<button type="button" class="poster ${size} look-${look || 'plain'}" data-post="${esc(post)}" aria-haspopup="dialog">${art}<span class="cap"><small>${film ? 'Film' : 'Photos'}</small><span>${esc(title)}</span></span></button>`;
+const poster = ({ post, title, look, photo: shot, size = '', film, alt }) => {
+  const [span, art] = shot ? [size, photo(shot, alt)] : looks[look], kind = film ? 'Film' : shot ? 'Photo' : 'Post', still = shot && !film;
+  return `<button type="button" class="poster ${span} ${still ? 'still' : shot ? 'cover' : 'look-' + look}" data-post="${esc(post)}" data-kind="${kind}" data-title="${esc(title)}" aria-haspopup="dialog">${art}${still ? '' : `<span class="cap"><small>${kind}</small><span>${esc(title)}</span></span>`}</button>`;
 };
 const parade = [1, 2, 3, 2, 1, 3, 2, 3].map((n, i) => `<span style="--d:${-(i * .37).toFixed(2)}s">${figure(n, ['#ecf1ed', '#e4703a', '#ecf1ed', '#ab3b24'][i % 4])}</span>`).join('');
 page('journal', 'Journal | buyō', 'Photos and films from buyō: the room, the kitchen and the figures.',
-  hero('ink dancing', H('Journal'), 'The room, the kitchen and the figures. Tap a poster to open it.', `<div class="parade" aria-hidden="true"><div>${parade}${parade}</div></div>`) + `<section class="wall"><div class="wrap">${site.posts.map(poster).join('')}</div></section>
+  hero('ink dancing', H('Journal'), 'The room, the kitchen and the figures. Tap anything to open it.', `<div class="parade" aria-hidden="true"><div>${parade}${parade}</div></div>`) + `<section class="wall"><div class="wrap">${site.posts.map(poster).join('')}</div></section>
 <dialog class="viewer" aria-labelledby="v-title"><div class="v-box"><div class="v-side"><p class="v-kind"></p><h2 class="display" id="v-title"></h2><div class="row"><button type="button" class="btn" data-step="-1" aria-label="Previous">‹</button><button type="button" class="btn" data-step="1" aria-label="Next">›</button><a class="btn line" target="_blank" rel="noopener">Open on Instagram</a></div></div><div class="v-post">${dancer('white')}</div><button type="button" class="btn v-close" aria-label="Close">×</button></div></dialog>`);
 
 /* ---------- reserve ---------- */
