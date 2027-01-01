@@ -332,22 +332,15 @@ footer .follow-row h2{font-size:clamp(44px,6vw,84px);line-height:.9;margin:0}
 .none{padding:110px var(--gutter)}
 
 /* Story */
-.cast{padding-top:var(--band)}
-.cast>.wrap{padding:0 var(--gutter) 50px;max-width:calc(1320px + 2*var(--gutter))}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:var(--white)}
-.trio>div{overflow:hidden;padding:60px clamp(20px,3vw,50px) 48px}
-.trio .orange{color:var(--ink)}
-.trio img{width:100%;height:clamp(200px,26vw,380px);object-fit:contain;object-position:0 100%;margin-bottom:40px;transition:transform .7s var(--ease);transform-origin:30% 100%}
-.trio>div:hover img{transform:rotate(-9deg) translateY(-12px)}
-.trio p{margin-top:8px;font-size:19px}
 .tale{color:var(--white)}
 .tale p{margin-top:20px;font-size:20px;max-width:33em}
 .knife,.keeper,.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .knife>img,.now>img{width:100%;height:100%;object-fit:cover}
+.now>img{max-height:740px;object-position:50% 40%}
 .knife>img{min-height:620px;object-position:30% 50%}
 .knife{background:var(--mint);color:var(--ink)}
 .knife>div,.keeper>div:first-child,.now>div{padding:var(--band) clamp(20px,6vw,110px);align-self:center}
-.shadows{position:relative;overflow:hidden;min-height:min(92vh,860px);display:flex;align-items:flex-start;padding:var(--band) var(--gutter);background:#a8322a url(assets/photos/curtain.jpg) center/cover}
+.shadows{position:relative;overflow:hidden;min-height:600px;display:flex;align-items:flex-start;padding:var(--band) var(--gutter);background:#a8322a url(assets/photos/curtain.jpg) center/cover}
 .shadows .wrap{position:relative;width:100%}
 .shadows h2{max-width:11em}
 .shadows p{max-width:25em}
@@ -360,16 +353,12 @@ footer .follow-row h2{font-size:clamp(44px,6vw,84px);line-height:.9;margin:0}
 .pair{position:relative;min-height:720px}
 .pair img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
 .pair img+img{inset:auto auto 40px -60px;width:42%;height:auto;aspect-ratio:1;border-radius:30px 30px 30px 4px;box-shadow:0 0 0 10px var(--ink)}
-.road{background:var(--green-deep);padding:var(--band) var(--gutter)}
-.road ol,.moves ol{list-style:none;margin:50px auto 0;padding:0;max-width:1320px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.road img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:30px 30px 30px 4px}
-.road li:nth-child(even){margin-top:56px}
-.road li p{font-size:18px;margin-top:16px}
-.now{background:var(--rust)}
-.now dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;margin:36px 0}
-.now dt{font:400 26px/1.1 var(--display);text-transform:uppercase;margin-bottom:6px}
+.moves ol{list-style:none;margin:50px auto 0;padding:0;max-width:1320px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.now{background:var(--green-deep)}
+.tale .btn{margin-top:30px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip img{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
 .moves{padding:var(--band) var(--gutter);background:var(--orange)}
-.moves ol{grid-template-columns:repeat(5,minmax(0,1fr))}
 .moves a{display:block;height:100%;text-decoration:none}
 .moves img{width:100%;height:clamp(120px,13vw,190px);object-fit:contain;object-position:0 100%;margin-bottom:22px;transition:transform .5s var(--ease)}
 .moves h3{font-size:clamp(25px,2.1vw,32px)}
@@ -499,17 +488,12 @@ footer .big{width:100%;max-width:1320px;margin:60px auto -9%}
   .cap{padding:12px 14px 14px;font-size:clamp(18px,5vw,30px)}
   .hero.dancing{padding-bottom:calc(36vw + 24px)}
   .parade{height:36vw}.parade span{width:30vw}
-  .trio>div{display:grid;grid-template-columns:38vw minmax(0,1fr);gap:22px;align-items:center;padding:30px var(--gutter)}.trio>div:nth-child(2){grid-template-columns:minmax(0,1fr) 38vw}.trio>div:nth-child(2) img{order:1}
-  .trio img{height:42vw;margin:0;object-position:50% 50%}.trio p{font-size:17px}
   .tale p{font-size:18px;margin-top:16px}
-  .knife>img{min-height:0;aspect-ratio:1.15}.now>img{aspect-ratio:1}
+  .knife>img{min-height:0;aspect-ratio:1.15}.now>img{aspect-ratio:1;order:-1}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .knife>div,.keeper>div:first-child,.now>div{padding:48px var(--gutter) 56px}
   .shadows{min-height:0;padding:56px var(--gutter) 78vw}.shade{left:0;height:70vw;gap:0;padding:0}.shade span{width:33%}.shade::before{inset:-40% -20% 0}
   .pair{min-height:0;aspect-ratio:.9}.pair img+img{inset:auto 16px 16px auto;width:38%;box-shadow:0 0 0 6px var(--ink);border-radius:20px 20px 20px 4px}
-  .road{padding-inline:0}.road .wrap{padding-inline:var(--gutter)}
-  .road ol{display:flex;gap:12px;margin-top:30px;padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--gutter);scrollbar-width:none}.road ol::-webkit-scrollbar{display:none}
-  .road li{flex:0 0 72vw;scroll-snap-align:start}.road li:nth-child(even){margin:0}.road img{border-radius:22px 22px 22px 4px}
-  .now dl{gap:22px 18px}.now dt{font-size:23px}
   .words-sec dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:30px}.words-sec dl div{padding:14px 0 24px}.words-sec dt{font-size:27px}.words-sec dd{font-size:16px;line-height:1.4}
   .moves ol{grid-template-columns:minmax(0,1fr);gap:0;margin-top:26px}
   .moves a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 20px;align-content:center;padding:16px 0;min-height:112px}.moves li+li{border-top:1px solid var(--ink)}
@@ -528,7 +512,7 @@ footer .big{width:100%;max-width:1320px;margin:60px auto -9%}
   .face{width:210vw;left:-55vw;top:0}
   .inner{min-height:0;flex-direction:column-reverse;align-items:flex-start;gap:30px;padding:100px var(--gutter) 44px}
   .inner .art,.inner>img.art,.inner>.dancer.art{position:relative;right:auto;bottom:auto;width:min(72vw,380px);padding:0;align-self:flex-end}
-  .say .wrap,.ways,.name .wrap,.trio,.knife,.keeper,.now,.book .wrap,.where,.faq .wrap,.chapter .wrap{grid-template-columns:minmax(0,1fr)}
+  .say .wrap,.ways,.name .wrap,.knife,.keeper,.now,.book .wrap,.where,.faq .wrap,.chapter .wrap{grid-template-columns:minmax(0,1fr)}
   .say{padding-bottom:44px}.say .wrap{gap:10px}.say .display{font-size:clamp(34px,9.6vw,60px)}.say .dancer{width:50vw;justify-self:end}
   /* Each kitchen is a band, with its drawing running off alternate edges */
   .ways>div{position:relative;min-height:60vw;justify-content:flex-end;padding:22px var(--gutter)}
