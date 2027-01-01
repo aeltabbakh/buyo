@@ -16,32 +16,51 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
   }
 }
 
-/* Top bar: turns solid on scroll. On the home page the hero logo shrinks into it. */
+/* Top bar: turns solid on scroll. On the home page the hero logo shrinks into it.
+   Browsers with scroll timelines run that move themselves; others get it from draw(). */
 {
   const body = document.body, big = $('.home h1 img'), flyer = $('.flyer'), seat = $('.brand img');
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let from, to, queued = false;
+  const native = CSS.supports('animation-timeline:scroll()');
+  let from, to, end = 0, width = 0, queued = false, solid, landed;
   const measure = () => {
     if (!flyer) return;
     const a = big.getBoundingClientRect(), b = seat.getBoundingClientRect();
     from = { x: a.left, y: a.top + scrollY, w: a.width }; to = { x: b.left, y: b.top, w: b.width };
+    end = from.y - to.y; width = innerWidth;
     flyer.style.width = from.w + 'px';
+    for (const [k, v] of Object.entries({ x0: from.x, y0: from.y, x1: to.x, y1: to.y, end })) flyer.style.setProperty('--' + k, v + 'px');
+    flyer.style.setProperty('--s', to.w / from.w);
   };
   const draw = () => {
     queued = false;
-    body.classList.toggle('scrolled', scrollY > 24);
-    if (!flyer || !from.w) return;
-    const p = Math.min(1, Math.max(0, scrollY / (from.y - to.y))), mix = (a, b) => a + (b - a) * p;
-    flyer.style.transform = `translate(${mix(from.x, to.x)}px,${scrollY < 0 ? from.y - scrollY : mix(from.y, to.y)}px) scale(${mix(1, to.w / from.w)})`;
-    body.classList.toggle('landed', p === 1);
+    const y = scrollY;
+    if (solid !== (y > 24)) body.classList.toggle('scrolled', solid = y > 24);
+    if (!flyer || !end) return;
+    if (landed !== (y >= end)) body.classList.toggle('landed', landed = y >= end);
+    if (native) return;
+    const p = Math.min(1, Math.max(0, y / end)), mix = (a, b) => a + (b - a) * p;
+    flyer.style.transform = `translate3d(${mix(from.x, to.x)}px,${mix(from.y, to.y)}px,0) scale(${mix(1, to.w / from.w)})`;
   };
   const redo = () => { measure(); draw(); };
   if (flyer) body.classList.add(still ? 'plain' : 'flying');
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  addEventListener('resize', redo);
+  addEventListener('resize', () => { if (innerWidth !== width) redo(); });
   addEventListener('load', redo);
   document.fonts.ready.then(redo);
   redo();
+}
+
+/* Save work: moving artwork rests while off screen, and Instagram posts load only when close */
+{
+  const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '80px' });
+  $$('.home, main .dancer, .track, .noren').forEach(el => rest.observe(el));
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    near.unobserve(e.target);
+    e.target.src = e.target.dataset.src;
+  }), { rootMargin: '300px' });
+  $$('iframe[data-src]').forEach(f => near.observe(f));
 }
 
 /* Phone navigation */

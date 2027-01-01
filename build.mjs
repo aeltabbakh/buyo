@@ -1,5 +1,6 @@
 // Builds the site's pages from content/. Run: node build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const at = p => new URL(p, import.meta.url);
 const read = p => readFileSync(at(p), 'utf8');
 const site = JSON.parse(read('content/site.json'));
@@ -8,7 +9,13 @@ const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const egp = n => 'EGP ' + n.toLocaleString('en-US');
 const ig = `https://www.instagram.com/${site.instagram}`;
 const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
-const img = (name, alt = '', cls = '') => `<img src="assets/${name}.svg" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''}>`;
+// White artwork is written as its own file: recolouring with a CSS filter is slow on phones
+const whites = new Set();
+const white = name => { if (!whites.has(name)) { whites.add(name); writeFileSync(at(`assets/${name}-white.svg`), read(`assets/${name}.svg`).replace(/#[0-9a-f]{6}/g, '#ffffff')); } return name + '-white'; };
+const img = (name, alt = '', cls = '') => `<img src="assets/${/\bwhite\b/.test(cls) ? white(name) : name}.svg" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''}>`;
+const wa = site.whatsapp.replace(/\D/g, '');
+const waLink = wa && `https://wa.me/${wa}`;
+const tel = `tel:${site.phone.replace(/[^+\d]/g, '').replace(/^0/, '+20')}`;
 
 /* ---------- menu ---------- */
 const chapters = [];
@@ -27,7 +34,7 @@ for (const raw of read('content/menu.txt').split('\n')) {
   }
 }
 const sections = chapters.flatMap(c => c.sections.map(s => ({ ...s, art: c.art })));
-const dancer = (cls = '') => `<div class="dancer ${cls}" aria-hidden="true">${[1, 2, 3].map(n => img('figure' + n)).join('')}</div>`;
+const dancer = (cls = '') => `<div class="dancer ${cls}" aria-hidden="true">${[1, 2, 3].map(n => img('figure' + n, '', cls.includes('white') ? 'white' : '')).join('')}</div>`;
 const art = name => name === 'dancer' ? dancer() : img(name);
 const dish = (s, i) => `<li${i.starred || i.spicy ? ` class="${[i.starred && 'starred', i.spicy && 'spicy'].filter(Boolean).join(' ')}"` : ''}>
 <h4>${esc(i.name)}${i.starred ? img('star', 'Starred', 'st') : ''}${i.spicy ? img('chili', 'Spicy') : ''}</h4><data value="${i.price}">${egp(i.price)}</data>${i.desc ? `<p>${esc(i.desc)}</p>` : ''}</li>`;
@@ -44,24 +51,27 @@ ${chapters.map(c => `${c.raw ? rawBand : ''}<section class="chapter ${c.bg}"><di
 /* ---------- shared parts ---------- */
 const nav = [['menu', 'Menu'], ['story', 'Story'], ['journal', 'Journal'], ['visit', 'Visit']];
 const hours = site.hours.map(h => `<li>${esc(h)}</li>`).join('');
-const contact = [site.phone && `<a href="tel:${site.phone.replace(/[^+\d]/g, '')}">${esc(site.phone)}</a>`, site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`, `<a href="${ig}">@${esc(site.instagram)}</a>`].filter(Boolean).join('');
-const ld = { '@context': 'https://schema.org', '@type': 'Restaurant', name: 'buyō', servesCuisine: ['Japanese', 'Asian'], address: { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: 'New Cairo', addressCountry: 'EG' }, url: site.url, image: `${site.url}assets/share.png`, hasMenu: `${site.url}menu.html`, acceptsReservations: true, currenciesAccepted: 'EGP', sameAs: [ig], ...(site.phone && { telephone: site.phone }) };
-const posts = n => `<div class="posts">${site.posts.slice(0, n).map((p, i) => `<iframe src="https://www.instagram.com/${p.replace('reel/', 'p/')}/embed/" title="Instagram post ${i + 1} from @${esc(site.instagram)}" loading="lazy" scrolling="no" allowfullscreen></iframe>`).join('')}</div>`;
+const contact = [site.phone && `<a href="${tel}">${esc(site.phone)}</a>`, wa && `<a href="${waLink}">WhatsApp</a>`, site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`, `<a href="${ig}">@${esc(site.instagram)}</a>`].filter(Boolean).join('');
+const ld = { '@context': 'https://schema.org', '@type': 'Restaurant', name: 'buyō', servesCuisine: ['Japanese', 'Asian'], address: { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: 'New Cairo', addressCountry: 'EG' }, url: site.url, image: `${site.url}assets/share.png`, hasMenu: `${site.url}menu.html`, acceptsReservations: true, currenciesAccepted: 'EGP', sameAs: [ig], ...(site.phone && { telephone: tel.slice(4) }) };
+const posts = n => `<div class="posts">${site.posts.slice(0, n).map((p, i) => `<iframe data-src="https://www.instagram.com/${p.replace('reel/', 'p/')}/embed/" title="Instagram post ${i + 1} from @${esc(site.instagram)}" scrolling="no" allowfullscreen></iframe>`).join('')}</div>`;
 
 // The logo's letters, cut apart for the noren curtain
 const [b, u, y, o, bar] = [...read('assets/logo.svg').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
 const noren = `<div class="noren" role="img" aria-label="A curtain reading buyō">${[[b, 25.5, 21.5], [u, 46.5, 21], [y, 66, 20.5], [o + bar, 84.6, 21.5]].map(([d, x, w]) => `<div><svg viewBox="${x} 34 ${w} 46" aria-hidden="true"><path d="${d}"/></svg></div>`).join('')}</div>`;
 
-// Loading screen: a figure tumbles from letter to letter and each letter fills like a bowl
+// Loading screen: a figure tumbles from letter to letter and each letter fills like a bowl.
+// Built only from moves and fades, which phones can run without redrawing.
+const letters = [[b, 25.5, 21.5], [u, 46.5, 21], [y, 66, 20.5], [o + bar, 84.6, 21.5]];
+const glyph = ([d, x, w]) => `<svg viewBox="${x} 34 ${w} 46"><path d="${d}"/></svg>`;
 const pose = [1, 2, 3].map(n => {
-  const svg = read(`assets/figure${n}.svg`), [vx, vy, vw, vh] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
-  return `<path class="pose p${n}" transform="translate(${(-vx - vw / 2).toFixed(2)} ${(-vy - vh).toFixed(2)})" d="${svg.match(/ d="([^"]+)"/)[1]}"/>`;
+  const svg = read(`assets/figure${n}.svg`), box = svg.match(/viewBox="([^"]+)"/)[1], [, , w, h] = box.split(' ');
+  return `<svg class="pose p${n}" viewBox="${box}" style="--w:${w};--h:${h}"><path d="${svg.match(/ d="([^"]+)"/)[1]}"/></svg>`;
 }).join('');
-const wave = `M-20 0${'q5 -4 10 0t10 0'.repeat(9)}V60H-20Z`;
 const loader = `<div class="loader" role="status" aria-label="Loading buyō"><i></i><i></i><i></i><i></i>
-<svg viewBox="22 8 87 74" aria-hidden="true"><defs>${[b, u, y, o + bar].map((d, i) => `<clipPath id="lc${i}"><path d="${d}"/></clipPath>`).join('')}</defs>
-${[b, u, y, o + bar].map((d, i) => `<g class="bowl b${i}"><path class="empty" d="${d}"/><g clip-path="url(#lc${i})"><path class="broth" d="${wave}"/></g></g>`).join('')}
-<g class="hop-x"><g class="hop-y"><g class="spin">${pose}</g></g></g></svg></div>`;
+<div class="stage" aria-hidden="true">${letters.map((l, i) => `<div class="bowl b${i}" style="--x:${(l[1] - 22).toFixed(1)};--w:${l[2]}">${glyph(l)}<div class="cup">${glyph(l)}</div></div>`).join('')}
+<div class="hop-x"><div class="hop-y"><div class="spin">${pose}</div></div></div></div></div>`;
+// Changes whenever the styles or script do, so phones never mix old and new files
+const stamp = createHash('sha1').update(read('styles.css') + read('script.js')).digest('hex').slice(0, 8);
 
 const page = (file, title, desc, theme, body, scripts = '') => writeFileSync(at(file + '.html'), `<!DOCTYPE html>
 <html lang="en">
@@ -81,7 +91,7 @@ const page = (file, title, desc, theme, body, scripts = '') => writeFileSync(at(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=${stamp}">
 <script>/* Show the loading screen on arrival or reload, not when moving between pages */
 (() => { const n = performance.getEntriesByType('navigation')[0], inside = document.referrer.startsWith(location.origin + '/');
 if (matchMedia('(prefers-reduced-motion:reduce)').matches || n?.type === 'back_forward' || (inside && n?.type !== 'reload')) return;
@@ -90,7 +100,7 @@ ${file === 'index' ? `<script type="application/ld+json">${JSON.stringify(ld)}</
 <body class="p-${file}">
 ${loader}
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="index.html" aria-label="buyō, home">${img('logo-white')}</a>${file === 'index' ? img('logo-white', '', 'flyer') : ''}
+<header class="top"><a class="brand" href="index.html" aria-label="buyō, home">${img('logo', '', 'white')}</a>${file === 'index' ? img('logo', '', 'white flyer') : ''}
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span>Menu and pages</span></button>
 <nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}.html"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn" href="reserve.html"${file === 'reserve' ? ' aria-current="page"' : ''}>Reserve</a></nav></header>
 <main id="main">
@@ -102,11 +112,11 @@ ${body}
 <div><h2>Eat</h2><a href="menu.html">Menu</a><a href="menu.html#raw-bar">Raw bar</a><a href="menu.html#desserts">Desserts</a></div>
 <div><h2>Talk to us</h2>${contact}</div>
 </div>${img('logo', '', 'white big')}</footer>
-<script src="script.js"></script>${scripts}
+<script src="script.js?v=${stamp}"></script>${scripts}
 </body>
 </html>
 `);
-const hero = (cls, title, text, extra = '') => `<div class="hero inner ${cls}">${img('face', '', 'face')}<div class="copy"><h1>${title}</h1><p>${text}</p></div>${extra}</div>`;
+const hero = (cls, title, text, extra = '') => `<div class="hero inner ${cls}">${img('face', '', /ink|green/.test(cls) ? 'face white' : 'face')}<div class="copy"><h1>${title}</h1><p>${text}</p></div>${extra}</div>`;
 const H = t => `<span class="display xl">${t}</span>`;
 
 /* ---------- home ---------- */
@@ -128,7 +138,7 @@ ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tu
 <section class="insta"><div class="wrap"><div class="split"><h2 class="display">Inside the room</h2><a class="btn ink" href="journal.html">Open the journal</a></div>${posts(3)}</div></section>
 
 <section class="belt"><div class="wrap belt-top"><h2>${img('rawbar', 'Raw bar', 'white')}</h2><div><p>Twelve rolls, then sashimi, nigiri, temaki and The Grab.</p><a class="btn" href="menu.html#raw-bar">See the raw bar</a></div></div>
-<div class="track" aria-hidden="true"><div>${Array(6).fill([1, 2, 3, 4].map(n => `<span>${img('roll' + n)}</span>`).join('')).join('')}</div></div></section>
+<div class="track" aria-hidden="true"><div>${Array(4).fill([1, 2, 3, 4].map(n => `<span>${img('roll' + n)}</span>`).join('')).join('')}</div></div></section>
 
 <section class="name"><div class="wrap">${img('sumo', 'A figure balancing upside down between two pairs of chopsticks holding gyoza')}
 <div><h2 class="display">The name is a Japanese word for dance</h2><p>Look for the figures moving through the menu: tumbling off chopsticks, hanging over the salmon roll, landing between the gyoza.</p><a class="btn ink" href="story.html">Read our story</a></div></div></section>
@@ -156,8 +166,8 @@ page('journal', 'Journal | buyō', 'Photos and films from inside buyō, straight
 /* ---------- reserve ---------- */
 const field = (id, l, inner, cls = '') => `<div class="f ${cls}"><label for="${id}">${l}</label>${inner}</div>`;
 page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway, New Cairo.', '#34482f',
-  hero('green', H('Reserve a table'), 'Tell us when you are coming and we will write the message for you to send.') + `
-<section class="book"><div class="wrap"><form id="book" novalidate data-ig="${esc(site.instagram)}" data-wa="${esc(site.whatsapp.replace(/\D/g, ''))}" data-mail="${esc(site.email)}">
+  hero('green', H('Reserve a table'), 'Tell us when you are coming, then send your request to us on WhatsApp.') + `
+<section class="book"><div class="wrap"><form id="book" novalidate data-ig="${esc(site.instagram)}" data-wa="${wa}" data-mail="${esc(site.email)}">
 ${field('r-name', 'Name', '<input id="r-name" name="name" autocomplete="name" required>')}
 ${field('r-phone', 'Phone', '<input id="r-phone" name="phone" type="tel" autocomplete="tel" required>')}
 ${field('r-date', 'Date', '<input id="r-date" name="date" type="date" required>')}
@@ -166,14 +176,14 @@ ${field('r-time', 'Time', '<input id="r-time" name="time" type="time" step="900"
 <fieldset class="f wide"><legend>Where would you like to sit?</legend><div class="pick">${['No preference', 'Inside', 'Outside'].map((n, i) => `<label><input type="radio" name="seat" value="${n}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
 ${field('r-note', 'Allergies, celebrations, anything else', '<textarea id="r-note" name="note" rows="3"></textarea>', 'wide')}
 <p class="err" role="alert"></p></form>
-<aside class="slip"><h2 class="display">Your request</h2><pre id="msg"></pre><div class="slip-act"></div>${site.phone ? `<p class="small call">In a hurry? Call <a href="tel:${site.phone.replace(/[^+\d]/g, '')}">${esc(site.phone)}</a>.</p>` : ''}<p class="small" id="slip-note" role="status">Nothing is sent from this page. Your table is confirmed once we reply.</p></aside></div></section>`);
+<aside class="slip"><h2 class="display">Your request</h2><pre id="msg"></pre><div class="slip-act"></div>${site.phone ? `<p class="small call">In a hurry? Call <a href="${tel}">${esc(site.phone)}</a>.</p>` : ''}<p class="small" id="slip-note" role="status">WhatsApp opens with your request written. Press send, and your table is confirmed once we reply.</p></aside></div></section>`);
 
 /* ---------- visit ---------- */
 const faq = [['Do the menu prices include service and tax?', 'Yes. Every price already includes the 12% service charge and 14% VAT.'], ['I have an allergy. What should I do?', 'Tell our servers before you order, and add it to your reservation request so the kitchen knows early.'], ['What can vegetarians eat?', 'The edamame, crispy corn, truffle mushroom gyoza, mushroom claypot, truffle udon and veggie roll list no meat or fish. Please check sauces and broths with your server before ordering.'], ['We are a big group. Can you seat us?', 'Choose 9+ on the reservation form, write how many you are, and we will reply with what we can do.']];
 page('visit', 'Visit | buyō', 'Find buyō at 5A by the Waterway, New Cairo. Directions, contact and answers before you come.', '#ab3b24',
   hero('rust', H('Find us at 5A'), `${esc(site.address)}, ${esc(site.city)}`, `<div class="art stack figs">${[1, 2, 3].map(n => img('figure' + n, '', 'white')).join('')}</div>`) + `
 <section class="where"><iframe title="Map showing ${esc(site.address)}" src="https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&amp;output=embed" loading="lazy"></iframe>
-<div><h2 class="display">Getting here</h2><p>We are inside 5A by the Waterway in New Cairo. Look for the grey stone front and the buyō sign over the door.</p>${hours ? `<ul class="hrs">${hours}</ul>${site.phone ? `<p>Call <a href="tel:${site.phone.replace(/[^+\d]/g, '')}">${esc(site.phone)}</a></p>` : ''}` : `<p><a href="${ig}">Message us on Instagram</a> for opening hours.</p>`}<div class="row"><a class="btn" href="${esc(maps)}">Get directions</a><a class="btn line" href="reserve.html">Reserve a table</a></div></div></section>
+<div><h2 class="display">Getting here</h2><p>We are inside 5A by the Waterway in New Cairo. Look for the grey stone front and the buyō sign over the door.</p>${hours ? `<ul class="hrs">${hours}</ul>${site.phone ? `<p>Call <a href="${tel}">${esc(site.phone)}</a></p>` : ''}` : `<p><a href="${ig}">Message us on Instagram</a> for opening hours.</p>`}<div class="row"><a class="btn" href="${esc(maps)}">Get directions</a><a class="btn line" href="reserve.html">Reserve a table</a>${wa ? `<a class="btn line" href="${waLink}">WhatsApp</a>` : ''}</div></div></section>
 <section class="faq"><div class="wrap"><h2 class="display">Before you come</h2><div>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>`);
 
 page('404', 'Page not found | buyō', 'This page does not exist.', '#ab3b24', hero('rust', H('This page danced off'), 'It is not here any more. The menu still is. <br><br><a class="btn" href="menu.html">See the menu</a>', dancer('white art')));
