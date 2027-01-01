@@ -212,8 +212,9 @@ if ($('#book')) {
     const { name, value } = e.target;
     if (name === 'day' || name === 'later') {
       if (name === 'later') $$('[name=day]').forEach(r => { r.checked = false; }); else later.value = '';
-      pick.day = name === 'later' && value < today ? '' : value;
-      $('.later').classList.toggle('on', !!later.value);
+      // iPhones fill in today as soon as the calendar opens, which is not a choice (today has its own button)
+      pick.day = name === 'later' && value <= today ? '' : value;
+      $('.later').classList.toggle('on', !!(later.value && pick.day));
       $('.later span').textContent = later.value && pick.day ? say(pick.day, { weekday: 'short', day: 'numeric', month: 'long' }) : 'Later date';
       pick.day ? showTimes() : times.replaceChildren(make('p', 'Choose a day to see its times.'));
       if (!pick.day) pick.time = null;
