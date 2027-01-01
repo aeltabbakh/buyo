@@ -259,21 +259,15 @@ details[open]>:not(summary),#cal{animation:up .35s var(--ease) both}
 .v-post iframe.in{opacity:1}
 .v-close{position:fixed;right:var(--gutter);top:20px;width:50px;padding:0;font-size:30px;z-index:2}
 /* Follow */
-.follow{--t:72px;position:relative;display:flex;gap:14px;width:fit-content;padding-top:calc(var(--t)*.9)}
+.follow{--t:72px;position:relative;display:flex;gap:14px;width:fit-content}
 .soc,footer .soc{position:relative;overflow:hidden;display:grid;place-items:center;width:var(--t);height:var(--t);min-height:0;border-radius:20px 20px 20px 4px;background:var(--rust);color:var(--white);transition:border-radius .35s var(--ease),background .25s}
 .soc+.soc{background:var(--orange)}
 .soc>svg{width:46%;height:46%}
-.hopper{position:absolute;left:0;top:0;width:var(--t);height:calc(var(--t)*.9);pointer-events:none;will-change:transform;animation:across 3.6s cubic-bezier(.45,0,.55,1) infinite}
-.hopper>div{height:100%;will-change:transform;animation:jump 1.8s infinite}
-.hopper svg{display:block;width:100%;height:100%;transform-origin:50% 55%;will-change:transform;animation:tumble 3.6s ease-in-out infinite}
-@keyframes across{0%,18%{transform:none}38%,68%{transform:translateX(calc(var(--t) + 14px))}88%,100%{transform:none}}
-@keyframes jump{0%,36%{transform:none;animation-timing-function:cubic-bezier(.33,.67,.67,1)}56%{transform:translateY(-34%);animation-timing-function:cubic-bezier(.33,0,.67,.33)}76%,100%{transform:none}}
-@keyframes tumble{0%,18%{transform:none}38%,68%{transform:rotate(360deg)}88%,100%{transform:none}}
 .top .follow{--t:35px;padding:0;gap:6px}
 .top nav .follow a.soc{display:grid;min-height:0;border-radius:10px 10px 10px 3px;background:none;box-shadow:inset 0 0 0 2px currentColor}
-.follow-row{grid-column:1/-1;display:flex;align-items:end;flex-wrap:wrap;gap:20px 34px;margin-top:26px}
+.follow-row{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:20px 34px;margin-top:26px}
 footer .follow-row h2{font-size:clamp(44px,6vw,84px);line-height:.9;margin:0}
-.follow-row p{font-size:20px;line-height:1;padding-bottom:6px}
+.follow-row p{font-size:20px;line-height:1}
 .seats{padding:var(--band) var(--gutter)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .pair article{overflow:hidden;border-radius:36px 36px 36px 4px;color:var(--white)}
