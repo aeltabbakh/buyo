@@ -267,7 +267,6 @@ details[open]>:not(summary),#cal{animation:up .35s var(--ease) both}
 .top nav .follow a.soc{display:grid;min-height:0;border-radius:10px 10px 10px 3px;background:none;box-shadow:inset 0 0 0 2px currentColor}
 .follow-row{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:20px 34px;margin-top:26px}
 footer .follow-row h2{font-size:clamp(44px,6vw,84px);line-height:.9;margin:0}
-.follow-row p{font-size:20px;line-height:1}
 .seats{padding:var(--band) var(--gutter)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .pair article{overflow:hidden;border-radius:36px 36px 36px 4px;color:var(--white)}

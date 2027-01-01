@@ -124,7 +124,7 @@ ${body}
 <div><h2>${hours ? 'Hours' : 'Plan'}</h2>${hours ? `<ul>${hours}</ul>` : ''}<a href="reserve.html">Request a table</a><a href="visit.html">How to find us</a></div>
 <div><h2>Eat</h2><a href="menu.html">Menu</a><a href="menu.html#raw-bar">Raw bar</a><a href="menu.html#desserts">Desserts</a></div>
 <div><h2>Talk to us</h2>${contact}</div>
-<div class="follow-row"><h2 class="display">Follow</h2>${follow}<p>@${esc(site.instagram)}</p></div>
+<div class="follow-row"><h2 class="display">Follow</h2>${follow}</div>
 </div>${img('logo', '', 'white big')}</footer>
 <script src="script.js?v=${stamp}"></script>${scripts}
 </body>
