@@ -12,14 +12,51 @@
   "instagram": "buyo.eg",
   "mapQuery": "Buyo Asian Restaurant - 5A by waterway",
   "posts": [
-    "p/DhnLKTRDjbY",
-    "reel/DhVMkKLuDKS",
-    "p/Dg-GxtRCCLW",
-    "reel/DhKqZvmtybb",
-    "reel/DhFuAMht5lz",
-    "p/DhSk2_yO-tO",
-    "p/DgxJ1Bto7y1",
-    "reel/Df61rMAu-wE",
-    "p/DgFFhooO4jL"
-  ]
+    {
+      "post": "p/DhnLKTRDjbY",
+      "title": "Things to cross off your 2027 bucket list",
+      "look": "list"
+    },
+    {
+      "post": "reel/DhVMkKLuDKS",
+      "title": "Stacked and steaming",
+      "look": "bowls"
+    },
+    {
+      "post": "p/Dg-GxtRCCLW",
+      "title": "It starts with",
+      "look": "curtain"
+    },
+    {
+      "post": "reel/DhKqZvmtybb",
+      "title": "Through the keyhole",
+      "look": "keyhole"
+    },
+    {
+      "post": "reel/DhFuAMht5lz",
+      "title": "Off the chopsticks",
+      "look": "lift"
+    },
+    {
+      "post": "p/DgxJ1Bto7y1",
+      "title": "Your next favourite place is closer than you think",
+      "look": "closer"
+    },
+    {
+      "post": "p/DhSk2_yO-tO",
+      "title": "Ready when you are",
+      "look": "ready"
+    },
+    {
+      "post": "reel/Df61rMAu-wE",
+      "title": "Ditch the tools",
+      "look": "hands"
+    },
+    {
+      "post": "p/DgFFhooO4jL",
+      "title": "The first lines to a world of motion",
+      "look": "lines"
+    }
+  ],
+  "tiktok": "buyo.eg"
 }

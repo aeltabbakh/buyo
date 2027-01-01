@@ -78,7 +78,7 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
 
 /* Every button gives under the finger, springs back, and lets colour spread from where it was touched */
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const any = '.btn, button, summary, .days label, .grid label, .pick label, .top nav a', inked = '.btn, .count button, .tools button, .later, #cal button, label';
+  const any = '.btn, .soc, button, summary, .days label, .grid label, .pick label, .top nav a', inked = '.btn, .count button, .tools button, .later, #cal button, .soc, label';
   const find = e => { const b = e.target.closest?.(any); return b && !b.disabled ? b : null; };
   const deep = b => b.offsetWidth > 420 ? .985 : .93;
   let held, press;
@@ -145,7 +145,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
 /* Save work: moving artwork rests while off screen, and Instagram posts load only when close */
 {
   const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '80px' });
-  $$('.home, main .dancer, .track, .noren').forEach(el => rest.observe(el));
+  $$('.home, main .dancer, .track, .noren, .scene, .poster, .parade, .follow').forEach(el => rest.observe(el));
   const near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
@@ -198,6 +198,32 @@ if ($('.tools')) {
     });
   }, { rootMargin: '-25% 0px -65%' });
   $$('.sec').forEach(s => spy.observe(s));
+}
+
+/* Journal: a poster opens its Instagram post over the page */
+if ($('.viewer')) {
+  const box = $('.viewer'), posters = $$('.poster'), slot = $('.v-post'), link = $('.viewer a');
+  let at = 0;
+  const show = i => {
+    at = (i + posters.length) % posters.length;
+    const p = posters[at], id = p.dataset.post;
+    $('.v-kind').textContent = $('small', p).textContent;
+    $('#v-title').textContent = $('.cap span', p).textContent;
+    link.href = `https://www.instagram.com/${id}/`;
+    $('iframe', slot)?.remove();
+    const f = make('iframe');
+    f.title = $('#v-title').textContent; f.allowFullscreen = true; f.allow = 'autoplay; encrypted-media; fullscreen'; f.scrolling = 'no';
+    f.addEventListener('load', () => f.classList.add('in'));
+    f.src = `https://www.instagram.com/${id.replace('reel/', 'p/')}/embed/`;
+    slot.append(f);
+    box.scrollTop = 0;
+  };
+  posters.forEach((p, i) => p.addEventListener('click', () => { show(i); document.documentElement.classList.add('viewing'); box.showModal(); }));
+  $$('[data-step]', box).forEach(b => b.addEventListener('click', () => show(at + +b.dataset.step)));
+  $('.v-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+  box.addEventListener('close', () => { $('iframe', slot)?.remove(); document.documentElement.classList.remove('viewing'); posters[at].focus({ preventScroll: true }); });
 }
 
 /* Reserve: the guest taps a day and time, then sends us the request from their own WhatsApp */
@@ -335,6 +361,9 @@ if ($('#book')) {
     }
   });
   $$('[data-by]').forEach(b => b.addEventListener('click', () => { pick.guests = Math.min(30, Math.max(1, pick.guests + +b.dataset.by)); draw(); }));
+  // Links such as reserve.html#outdoor arrive with the seating already chosen
+  const seat = [...form.seat].find(r => r.value.toLowerCase() === location.hash.slice(1));
+  if (seat) { seat.checked = true; seat.closest('details').open = true; }
   form.addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); });
   form.addEventListener('input', e => {
     const { name, value } = e.target;

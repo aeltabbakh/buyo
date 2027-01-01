@@ -51,9 +51,13 @@ ${chapters.map(c => `${c.raw ? rawBand : ''}<section class="chapter ${c.bg}"><di
 /* ---------- shared parts ---------- */
 const nav = [['menu', 'Menu'], ['story', 'Story'], ['journal', 'Journal'], ['visit', 'Visit']];
 const hours = site.hours.map(h => `<li>${esc(h)}</li>`).join('');
-const contact = [site.phone && `<a href="${tel}">${esc(site.phone)}</a>`, wa && `<a href="${waLink}">WhatsApp</a>`, site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`, `<a href="${ig}">@${esc(site.instagram)}</a>`].filter(Boolean).join('');
-const ld = { '@context': 'https://schema.org', '@type': 'Restaurant', name: 'buyō', servesCuisine: ['Japanese', 'Asian'], address: { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: 'New Cairo', addressCountry: 'EG' }, url: site.url, image: `${site.url}assets/share.png`, hasMenu: `${site.url}menu.html`, acceptsReservations: true, currenciesAccepted: 'EGP', sameAs: [ig], ...(site.phone && { telephone: tel.slice(4) }) };
-const posts = n => `<div class="posts">${site.posts.slice(0, n).map((p, i) => `<iframe data-src="https://www.instagram.com/${p.replace('reel/', 'p/')}/embed/" title="Instagram post ${i + 1} from @${esc(site.instagram)}" scrolling="no" allowfullscreen></iframe>`).join('')}</div>`;
+const contact = [site.phone && `<a href="${tel}">${esc(site.phone)}</a>`, wa && `<a href="${waLink}">WhatsApp</a>`, site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`].filter(Boolean).join('');
+const ld = { '@context': 'https://schema.org', '@type': 'Restaurant', name: 'buyō', servesCuisine: ['Japanese', 'Asian'], address: { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: 'New Cairo', addressCountry: 'EG' }, url: site.url, image: `${site.url}assets/share.png`, hasMenu: `${site.url}menu.html`, acceptsReservations: true, currenciesAccepted: 'EGP', sameAs: [ig, `https://www.tiktok.com/@${site.tiktok}`], ...(site.phone && { telephone: tel.slice(4) }) };
+const figure = (n, fill, cls = '') => { const svg = read(`assets/figure${n}.svg`); return `<svg class="${cls}" viewBox="${svg.match(/viewBox="([^"]+)"/)[1]}" fill="${fill}" aria-hidden="true"><path pathLength="1" d="${svg.match(/ d="([^"]+)"/)[1]}"/></svg>`; };
+// Social pages: a figure hops from one tile to the next
+const socials = [['Instagram', `https://www.instagram.com/${site.instagram}/`, '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4"/>'],
+  ['TikTok', `https://www.tiktok.com/@${site.tiktok}`, '<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>']];
+const follow = `<div class="follow"><div class="hopper" aria-hidden="true"><div>${figure(1, 'currentColor')}</div></div>${socials.map(([n, h, d]) => `<a class="soc" href="${esc(h)}" target="_blank" rel="noopener" aria-label="buyō on ${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg></a>`).join('')}</div>`;
 
 // The logo's letters, cut apart for the noren curtain
 const [b, u, y, o, bar] = [...read('assets/logo.svg').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
@@ -107,7 +111,7 @@ ${veil}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="index.html" aria-label="buyō, home">${img('logo', '', 'white')}</a>${file === 'index' ? img('logo', '', 'white flyer') : ''}
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span>Menu and pages</span></button>
-<nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}.html"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn" href="reserve.html"${file === 'reserve' ? ' aria-current="page"' : ''}>Reserve</a></nav></header>
+<nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}.html"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn" href="reserve.html"${file === 'reserve' ? ' aria-current="page"' : ''}>Reserve</a>${follow}</nav></header>
 <main id="main">
 ${body}
 </main>
@@ -116,6 +120,7 @@ ${body}
 <div><h2>${hours ? 'Hours' : 'Plan'}</h2>${hours ? `<ul>${hours}</ul>` : ''}<a href="reserve.html">Request a table</a><a href="visit.html">How to find us</a></div>
 <div><h2>Eat</h2><a href="menu.html">Menu</a><a href="menu.html#raw-bar">Raw bar</a><a href="menu.html#desserts">Desserts</a></div>
 <div><h2>Talk to us</h2>${contact}</div>
+<div class="follow-row"><h2 class="display">Follow</h2>${follow}<p>@${esc(site.instagram)}</p></div>
 </div>${img('logo', '', 'white big')}</footer>
 <script src="script.js?v=${stamp}"></script>${scripts}
 </body>
@@ -125,6 +130,25 @@ const hero = (cls, title, text, extra = '') => `<div class="hero inner ${cls}">$
 const H = t => `<span class="display xl">${t}</span>`;
 
 /* ---------- home ---------- */
+// The two seating scenes. Anything that moves is its own element, so phones only slide it and never redraw it.
+const pot = (x, y, fill, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${fill}"><ellipse cx="0" cy="-20" rx="29" ry="20"/><path d="M-26 -26q-18 -4 -22 -18l7 -3q6 12 20 10z"/><path d="M25 -32q22 2 16 17q-4 10 -18 9" fill="none" stroke="${fill}" stroke-width="5"/><rect x="-13" y="-44" width="26" height="6" rx="3"/><circle cy="-48" r="5"/></g>`;
+const plate = (x, y, r, a, c) => `<circle cx="${x}" cy="${y - r}" r="${r}" fill="${a}"/><circle cx="${x}" cy="${y - r}" r="${r * .62}" fill="none" stroke="${c}" stroke-width="3"/>`;
+const cups = (x, y, fill) => `<path fill="${fill}" d="M${x} ${y - 20}h28l-4 20h-20zM${x + 3} ${y - 40}h22l-3 17h-16z"/>`;
+const lantern = '<svg viewBox="0 0 90 300"><path d="M45 0V178" stroke="#231f20" stroke-width="3"/><rect x="29" y="174" width="32" height="9" rx="3" fill="#231f20"/><ellipse cx="45" cy="224" rx="42" ry="43" fill="#e4703a"/><path d="M12 199q33 -12 66 0M4 224h82M12 249q33 12 66 0" fill="none" stroke="#ab3b24" stroke-width="3"/><rect x="29" y="265" width="32" height="9" rx="3" fill="#231f20"/><path d="M45 274v22" stroke="#231f20" stroke-width="4"/></svg>';
+const indoor = `<svg class="set" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice"><path fill="#231f20" d="M318 0h282v372H318z"/>
+<path fill="#7d2b1b" d="M332 0h118v92H332zM462 0h138v92H462zM332 106h176v100H332zM520 106h80v100h-80zM332 220h96v138h-96zM440 220h160v138H440z"/>
+${plate(392, 92, 32, '#e4703a', '#ab3b24')}${pot(532, 92, '#ecf1ed')}${pot(386, 206, '#e4703a', 1.25)}${cups(450, 206, '#ecf1ed')}${plate(562, 206, 31, '#ecf1ed', '#ab3b24')}${cups(366, 358, '#e4703a')}${plate(490, 358, 40, '#e4703a', '#231f20')}${pot(560, 358, '#ecf1ed', .9)}
+<path fill="#231f20" d="M0 392h600v48H0z"/></svg>
+<div class="lamp l1">${lantern}</div><div class="lamp l2">${lantern}</div>${img('figure1', '', 'guest')}${img('soy', '', 'bowl')}`;
+const bulbs = [[40, 62], [116, 88], [196, 101], [280, 102], [362, 90], [440, 66], [508, 34]];
+const leaf = (x, y, a, l, c) => `<path transform="translate(${x} ${y}) rotate(${a})" fill="${c}" d="M0 0Q${l * .22} ${-l * .5} 0 ${-l}Q${-l * .22} ${-l * .5} 0 0z"/>`;
+const ripple = `<svg viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 14${'q25 -14 50 0t50 0'.repeat(12)}V70H0z"/></svg>`;
+const outdoor = `<svg class="set" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice"><circle cx="452" cy="178" r="74" fill="#ecf1ed"/>
+<path d="M-10 38Q240 168 560 0" fill="none" stroke="#231f20" stroke-width="3"/>${bulbs.map(([x, y], i) => `<path d="M${x} ${y}v10" stroke="#231f20" stroke-width="4"/><circle cx="${x}" cy="${y + 18}" r="10" fill="${i % 2 ? '#ecf1ed' : '#e4703a'}"/>`).join('')}
+${[[-62, 120, '#2f6b3b'], [-34, 176, '#3d7c47'], [-8, 200, '#2f6b3b'], [20, 180, '#3d7c47'], [48, 130, '#2f6b3b']].map(([a, l, c]) => leaf(560, 372, a, l, c)).join('')}${[[-40, 120, '#3d7c47'], [-10, 150, '#2f6b3b'], [22, 124, '#3d7c47']].map(([a, l, c]) => leaf(34, 372, a, l, c)).join('')}
+<path fill="#231f20" d="M140 318h250v14H140zM176 332h12v60h-12zM342 332h12v60h-12z"/></svg>
+${img('figure3', '', 'white guest')}${img('edamame', '', 'bowl')}<div class="water w1">${ripple}</div><div class="water w2">${ripple}</div>`;
+
 page('index', 'buyō | Asian dining at 5A by the Waterway', 'buyō is an Asian dining experience at 5A by the Waterway, New Cairo: ramen and udon, robata skewers, claypots and a full raw bar.', `<div class="hero home">
 ${img('face', '', 'face')}
 ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tumble around them', 'sushi')}
@@ -140,7 +164,11 @@ ${img('sushi-hero', 'Chopsticks lifting a salmon roll while two small figures tu
 <a class="robata" href="menu.html#from-the-robata">${img('skewers')}<div class="words"><h2 class="display">Robata</h2><p>Beef, chicken and seafood satay.</p></div></a>
 </div>
 
-<section class="insta"><div class="wrap"><div class="split"><h2 class="display">Inside the room</h2><a class="btn ink" href="journal.html">Open the journal</a></div>${posts(3)}</div></section>
+<section class="seats"><div class="wrap"><div class="split"><h2 class="display">Indoor or outdoor</h2><a class="btn ink" href="journal.html">See photos</a></div>
+<div class="pair">
+<article class="in"><div class="scene" aria-hidden="true">${indoor}</div><div class="words"><div><h3 class="display">Indoor</h3><p>Clay walls, dark timber and lanterns turned low.</p></div><a class="btn" href="reserve.html#indoor">Reserve indoors</a></div></article>
+<article class="out"><div class="scene" aria-hidden="true">${outdoor}</div><div class="words"><div><h3 class="display">Outdoor</h3><p>Tables on the terrace, open to the evening air.</p></div><a class="btn" href="reserve.html#outdoor">Reserve outdoors</a></div></article>
+</div></div></section>
 
 <section class="belt"><div class="wrap belt-top"><h2>${img('rawbar', 'Raw bar', 'white')}</h2><div><p>Twelve rolls, then sashimi, nigiri, temaki and The Grab.</p><a class="btn" href="menu.html#raw-bar">See the raw bar</a></div></div>
 <div class="track" aria-hidden="true"><div>${Array(4).fill([1, 2, 3, 4].map(n => `<span>${img('roll' + n)}</span>`).join('')).join('')}</div></div></section>
@@ -160,13 +188,32 @@ page('story', 'Story | buyō', 'Why buyō is named after dance, who the figures 
   hero('rust', H('A restaurant named after a dance'), 'Weight, balance, a held pose, a release. Dancers know it, and so do cooks.', dancer('white art')) + `
 <section class="cast"><div class="wrap"><h2 class="display">Meet the figures</h2><p class="lead">Three of them live on our menu. Each is caught halfway through a move.</p></div>
 <div class="trio">${[['rust', 1, 'The reach', 'One arm up, the rest of the body following.'], ['green', 2, 'The fall', 'Upside down and entirely calm about it.'], ['orange', 3, 'The landing', 'Low, wide and steady. Dinner is served.']].map(([c, n, t, d]) => `<div class="${c}">${img('figure' + n, '', 'white')}<h3 class="display">${t}</h3><p>${d}</p></div>`).join('')}</div></section>
-<section class="room"><div class="wrap"><div><h2 class="display">The room</h2><p>Clay-coloured walls and dark timber. Shelves of teapots, lanterns and old wooden plates. Light kept low and warm, with tables outside on the terrace.</p><p>The face behind our pages is the one behind our menu. Step back and you will see the eyes first.</p><a class="btn" href="journal.html">See it on the journal</a></div><div class="mask" role="img" aria-label="A stylised theatre mask, the pattern behind the menu"></div></div></section>
+<section class="room"><div class="wrap"><div><h2 class="display">The room</h2><p>Clay-coloured walls and dark timber. Shelves of teapots, lanterns and old wooden plates. Light kept low and warm, with outdoor tables on the terrace.</p><p>The face behind our pages is the one behind our menu. Step back and you will see the eyes first.</p><a class="btn" href="journal.html">See it on the journal</a></div><div class="mask" role="img" aria-label="A stylised theatre mask, the pattern behind the menu"></div></div></section>
 <section class="words-sec"><div class="wrap"><h2 class="display">Words on our menu</h2><p class="lead">A short guide, so you can order without asking. You can still ask.</p><dl>${words.map(([w, d, h]) => `<div><dt><a href="${h}">${w}</a></dt><dd>${d}</dd></div>`).join('')}</dl></div></section>
 ${cta()}`);
 
 /* ---------- journal ---------- */
-page('journal', 'Journal | buyō', 'Photos and films from inside buyō, straight from our Instagram.',
-  hero('ink', H('Journal'), 'The room, the kitchen and the figures, as we post them.', img('squid', '', 'art sq')) + `<section class="insta"><div class="wrap">${posts(99)}<p class="after"><a class="btn rust" href="${ig}">Follow @${esc(site.instagram)}</a></p></div></section>`);
+// A drawn poster for each Instagram post. Tapping one opens the real post over the page.
+const bowl = (y, c) => `<path fill="${c}" d="M52 ${y}h136q-4 44 -40 52h-56q-36 -8 -40 -52z"/><path d="M52 ${y}h136" stroke="#ecf1ed" stroke-width="3"/>`;
+const looks = {
+  list: ['big', `<span class="bucket">${['roll1', 'skewers', 'wok'].map((n, i) => `<span style="--i:${i}"><i></i>${img(n, '')}<b></b></span>`).join('')}</span>`],
+  bowls: ['tall', `<svg class="stack" viewBox="0 0 240 330"><g fill="none" stroke="#ecf1ed" stroke-width="7" stroke-linecap="round"><path d="M96 150Q78 100 104 70T98 12"/><path d="M116 150Q102 104 122 74T114 12"/><path d="M136 150Q128 100 140 70T130 12"/></g><path d="M62 30L196 2M62 42L200 22" stroke="#231f20" stroke-width="6" stroke-linecap="round"/></svg><svg class="stack still" viewBox="0 0 240 330">${[278, 246, 214, 182, 150].map((y, i) => bowl(y, i % 2 ? '#3b3536' : '#231f20')).join('')}</svg>`],
+  curtain: ['tall', `${figure(2, '#ecf1ed', 'behind')}<span class="drape"></span><span class="drape right"></span>`],
+  keyhole: ['', `<span class="peek">${`<svg viewBox="0 0 400 200"><path fill="#ab3b24" d="M0 0h400v200H0z"/><path fill="#231f20" d="M0 150h400v10H0z"/>${pot(70, 150, '#ecf1ed', 1.3)}${plate(190, 150, 34, '#e4703a', '#ab3b24')}${pot(320, 150, '#e4703a', 1.3)}</svg>`}</span><svg class="door" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><path fill="#231f20" fill-rule="evenodd" d="M-400 -400H800V800H-400zM200 60a62 62 0 0 0 -30 116l-26 104h112l-26 -104a62 62 0 0 0 -30 -116z"/></svg>`],
+  lift: ['wide', img('sushi-hero', '', 'swing')],
+  ready: ['', figure(3, '#ecf1ed', 'solo')],
+  closer: ['tall', img('face', '', 'white pattern') + img('sumo', '', 'swing')],
+  hands: ['', img('roll2', '', 'bob') + figure(2, '#231f20', 'under')],
+  lines: ['', `<span class="trio3 drawn">${[1, 2, 3].map(n => figure(n, 'none')).join('')}</span>`],
+};
+const poster = ({ post, title, look }, i) => {
+  const [size, art] = looks[look] || ['', figure(i % 3 + 1, '#ecf1ed', 'solo')], film = post.startsWith('reel/');
+  return `<button type="button" class="poster ${size} look-${look || 'plain'}" data-post="${esc(post)}" aria-haspopup="dialog">${art}<span class="cap"><small>${film ? 'Film' : 'Photos'}</small><span>${esc(title)}</span></span></button>`;
+};
+const parade = [1, 2, 3, 2, 1, 3, 2, 3].map((n, i) => `<span style="--d:${-(i * .37).toFixed(2)}s">${figure(n, ['#ecf1ed', '#e4703a', '#ecf1ed', '#ab3b24'][i % 4])}</span>`).join('');
+page('journal', 'Journal | buyō', 'Photos and films from buyō: the room, the kitchen and the figures.',
+  hero('ink dancing', H('Journal'), 'The room, the kitchen and the figures. Tap a poster to open it.', `<div class="parade" aria-hidden="true"><div>${parade}${parade}</div></div>`) + `<section class="wall"><div class="wrap">${site.posts.map(poster).join('')}</div></section>
+<dialog class="viewer" aria-labelledby="v-title"><div class="v-box"><div class="v-side"><p class="v-kind"></p><h2 class="display" id="v-title"></h2><div class="row"><button type="button" class="btn" data-step="-1" aria-label="Previous">‹</button><button type="button" class="btn" data-step="1" aria-label="Next">›</button><a class="btn line" target="_blank" rel="noopener">Open on Instagram</a></div></div><div class="v-post">${dancer('white')}</div><button type="button" class="btn v-close" aria-label="Close">×</button></div></dialog>`);
 
 /* ---------- reserve ---------- */
 // Opening hours per weekday in minutes, read from the lines in site.json, so the form only offers open times
@@ -188,7 +235,7 @@ page('reserve', 'Reserve | buyō', 'Request a table at buyō, 5A by the Waterway
 <fieldset class="step" id="s-time"><legend>Time</legend><div class="times"><p>Choose a day to see its times.</p></div></fieldset>
 <div class="step" id="s-name"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" enterkeyhint="done" placeholder="Who is the table for?"></div>
 <details class="step"><summary>Seating, allergies or a celebration</summary>
-<fieldset><legend class="sr">Where would you like to sit?</legend><div class="pick">${['No preference', 'Inside', 'Outside'].map((n, i) => `<label><input type="radio" name="seat" value="${n}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend class="sr">Where would you like to sit?</legend><div class="pick">${['No preference', 'Indoor', 'Outdoor'].map((n, i) => `<label><input type="radio" name="seat" value="${n}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
 <label class="sr" for="r-note">Anything we should know</label><textarea id="r-note" name="note" rows="3" placeholder="Allergies, a birthday, a high chair"></textarea></details>
 <p class="alt">Rather not use WhatsApp? <button type="button" id="by-ig">Send it on Instagram</button> or call <a href="${tel}">${esc(site.phone)}</a>.</p>
 <p class="alt" id="ig-note" role="status"></p><pre id="msg" hidden></pre></form>
